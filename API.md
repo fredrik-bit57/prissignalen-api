@@ -1,0 +1,29 @@
+# Products API, version 1
+
+Read by the website, and meant to be open to anyone. All files are JSON. All money is in öre, as whole numbers, including VAT.
+
+| Address | Answers |
+| --- | --- |
+| `/v1/meta.json` | When the data was made, its newest day, the stores, and `sample` |
+| `/v1/search.json` | Every product, with name, brand, category and lowest price now |
+| `/v1/products/{id}.json` | One product, today's offers and whether the price is unusual |
+| `/v1/products/{id}/history.json` | Lowest price per day, and every shop's price per day |
+
+When `sample` is true, all prices are made up, and anything that shows them must say so.
+
+`id` is the product's EAN as 13 digits. Shops are given as `store_id` and, for chains with separate prices per shop, `branch_id`. Their names are in `meta.json`.
+
+## Product
+
+- `lowest_ore`: lowest `total_ore` among shops that do not say the product is out of stock, or null.
+- `verdict.level`: `lower`, `usual`, `higher` or `unknown`. Compares `lowest_ore` with `usual_ore`, the median lowest price over up to 90 earlier days. Within 5 percent is `usual`. Fewer than 14 earlier days gives `unknown`.
+- `offers`: cheapest first, out of stock last. Offers more than two days older than the newest data are left out.
+
+## Offer
+
+- `total_ore`: price plus delivery. When `shipping_ore` is null, delivery is not known and not included.
+- `unit_price`: comparison price, `ore` per `kg`, `l` or `st`, or null.
+- `member_price_ore`, `multibuy_quantity`, `multibuy_total_ore`: conditional prices. They never affect the lowest price.
+- `observed_on`: the day the price was read.
+
+New optional fields can be added within version 1. Removing a field or changing what one means needs version 2.

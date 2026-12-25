@@ -1,0 +1,12 @@
+[project]
+name = "prissignalen-processing"
+version = "0.1.0"
+description = "Matches products, builds price history and serves the Products API"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
