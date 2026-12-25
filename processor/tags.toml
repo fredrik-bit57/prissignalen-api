@@ -46,7 +46,7 @@ sections = ["agg"]
 [kott]
 name = "Kött och chark"
 category = "mat"
-words = ["köttfärs", "nötfärs", "blandfärs", "kycklingfilé", "falukorv", "korv", "bacon", "skinka", "julskinka"]
+words = ["köttfärs", "nötfärs", "blandfärs", "kycklingfilé", "kycklingbröstfilé", "falukorv", "korv", "bacon", "skinka", "julskinka"]
 sections = ["kott-fagel-chark"]
 
 [fisk]
@@ -86,6 +86,12 @@ name = "Såser"
 category = "mat"
 words = ["ketchup", "tomatketchup", "senap", "majonnäs", "dressing"]
 sections = ["saser-dressing"]
+
+[skafferi]
+name = "Skafferi"
+category = "mat"
+words = ["vetemjöl", "strösocker", "rapsolja", "krossade tomater"]
+sections = ["skafferi", "olja-vinager"]
 
 [kaffe]
 name = "Kaffe"
