@@ -1,6 +1,6 @@
 # Prissignalen: data processing
 
-The second of three systems. It reads the Offers API from `prissignalen-collection`, matches the same product across stores, builds the price history and publishes the [Products API](API.md) for `prissignalen-presentation`.
+The second of three systems. It reads the Offers API from `prissignalen-collection`, matches the same product across stores, builds the price history and publishes the [Products API](API.md) for `prissignalen`.
 
 ## Run it
 
@@ -17,7 +17,7 @@ Run the tests with `python -m pytest` (needs `pip install pytest`).
 
 ## Publishing
 
-`.github/workflows/publish.yml` runs every day and on every change to `main`. It reads the `prices` branch of the private collection repository and publishes to https://fredrik-bit57.github.io/prissignalen-processing/v1/meta.json.
+`.github/workflows/publish.yml` runs every day and on every change to `main`. It reads the `prices` branch of the private collection repository and publishes to https://fredrik-bit57.github.io/prissignalen-api/v1/meta.json.
 
 - It needs a secret called `COLLECTION_TOKEN`: a fine-grained GitHub token that can only read the contents of `prissignalen-collection`. When the token expires, publishing stops until it is replaced.
 - GitHub turns off the daily run after 60 days without any change to this repository. It is turned on again under Actions.

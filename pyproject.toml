@@ -1,5 +1,5 @@
 [project]
-name = "prissignalen-processing"
+name = "prissignalen-api"
 version = "0.1.0"
 description = "Matches products, builds price history and serves the Products API"
 requires-python = ">=3.11"
