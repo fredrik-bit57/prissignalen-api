@@ -51,6 +51,15 @@ jobs:
       # The report of prices to review stays out of the published files and the public log.
       - run: python3 -m processor --out public build --offers-url "file://$GITHUB_WORKSPACE/offers" --described-url "file://$GITHUB_WORKSPACE/offers/described" --report "$RUNNER_TEMP/review.json"
 
+      # Fingerprints and time stamps of the collected files, so that others can check them. They hold no prices.
+      - name: Add the time stamps
+        run: |
+          mkdir -p public/stamps
+          if [ -d offers/stamps ]; then
+            cp offers/stamps/*.txt offers/stamps/*.ots public/stamps/ || true
+          fi
+          (cd public/stamps && find . -type f -name '20*' -printf '%f\n' | sort > /tmp/files && mv /tmp/files index.txt)
+
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

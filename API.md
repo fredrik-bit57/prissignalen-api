@@ -8,6 +8,7 @@ Read by the website, and meant to be open to anyone. All files are JSON. All mon
 | `/v1/search.json` | Every product, with name, brand, category, tags and lowest price now |
 | `/v1/products/{id}.json` | One product, today's offers and whether the price is unusual |
 | `/v1/products/{id}/history.json` | Lowest price per day, and every shop's price per day |
+| `/stamps/index.txt` | Names of the files that show the collected prices are unchanged: a list of fingerprints for each day, and its [OpenTimestamps](https://opentimestamps.org) stamp (`.ots`) |
 
 When `sample` is true, all prices are made up, and anything that shows them must say so.
 
