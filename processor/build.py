@@ -33,6 +33,8 @@ def _offer_view(offer: dict) -> dict:
             "in_stock", "member_price_ore", "multibuy_quantity", "multibuy_total_ore",
         )
     }
+    # Days saved before 2026-12-26 do not have these.
+    view |= {key: offer.get(key) for key in ("deposit_ore", "max_per_customer")}
     view["total_ore"] = prices.total(offer)
     if offer.get("unit_price_ore"):
         view["unit_price"] = {"ore": offer["unit_price_ore"], "per": offer["unit_price_per"]}

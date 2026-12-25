@@ -214,3 +214,18 @@ def test_an_exact_product_that_a_description_covers_is_marked():
     assert covered_by(offer(), offer(store_id="b"), more=[offer()]) is None
     # The description is not shown yet.
     assert covered_by(offer(), more=[offer(sku="9")]) is None
+
+
+def test_deposit_and_limit_are_passed_on_but_never_change_the_price():
+    files, _ = build(STORES, [offer(store_id="a", deposit_ore=200, max_per_customer=2), offer(store_id="b")])
+    first, second = files[f"products/{EAN}.json"]["offers"]
+    assert (first["deposit_ore"], first["max_per_customer"], first["total_ore"]) == (200, 2, 1000)
+    assert (second["deposit_ore"], second["max_per_customer"]) == (None, None)
+
+
+def test_a_product_nobody_else_can_be_compared_with_has_a_page_of_its_own():
+    rows = [offer(store_id="b", ean=None, sku=sku) for sku in ("929", "9-29")]
+    files, report = build(STORES, [offer(), *rows])
+    ids = {p["id"] for p in files["search.json"]["products"]}
+    assert len(ids) == 3 and {EAN, "b--929"} < ids
+    assert len(report["unmatched"]) == 2

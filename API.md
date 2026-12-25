@@ -12,7 +12,7 @@ Read by the website, and meant to be open to anyone. All files are JSON. All mon
 
 When `sample` is true, all prices are made up, and anything that shows them must say so.
 
-`id` is the product's EAN as 13 digits, or brand and part number such as `exempel-ex1000` when no store gives an EAN. That `id` changes if a store later gives the EAN. Shops are given as `store_id` and, when prices differ between places, `branch_id`. Their names are in `meta.json`, where a branch's `kind` is `shop` or `delivery_area`.
+`id` is the product's EAN as 13 digits, or brand and part number such as `exempel-ex1000` when no store gives an EAN. Without either it is the store and its article number, such as `butiken--929`, and only that store's price is shown. Such an `id` changes if a store later gives the EAN. Shops are given as `store_id` and, when prices differ between places, `branch_id`. Their names are in `meta.json`, where a branch's `kind` is `shop` or `delivery_area`.
 
 ## Product
 
@@ -28,6 +28,8 @@ When `sample` is true, all prices are made up, and anything that shows them must
 - `total_ore`: price plus delivery. When `shipping_ore` is null, delivery is not known and not included.
 - `unit_price`: comparison price, `ore` per `kg`, `l` or `st`, or null.
 - `member_price_ore`, `multibuy_quantity`, `multibuy_total_ore`: conditional prices. They never affect the lowest price.
+- `deposit_ore`: deposit (pant) paid on top of the price, or null. It is not part of `total_ore`.
+- `max_per_customer`: how many a customer may buy at this price, or null.
 - `observed_on`: the day the price was read.
 
 New optional fields can be added within version 1. Removing a field or changing what one means needs version 2.

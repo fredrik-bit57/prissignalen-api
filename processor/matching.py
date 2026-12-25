@@ -3,6 +3,7 @@
 Names are never compared, because two different products can have almost the same name.
 """
 
+import hashlib
 import unicodedata
 
 MIN_PART_NUMBER_LENGTH = 4
@@ -44,10 +45,19 @@ def part_key(offer: dict) -> str | None:
     return f"{brand}-{number}"
 
 
+def _own_id(offer: dict) -> str:
+    """For something nobody can compare: the store and its own article number."""
+    sku = offer["sku"]
+    plain = _plain(sku)
+    # "A-1" and "A1" can be two articles, so what was taken away is replaced by a fingerprint.
+    return f"{offer['store_id']}--{plain}" + ("" if plain == sku else f"-{hashlib.sha256(sku.encode()).hexdigest()[:6]}")
+
+
 def match(offers: list[dict], *, sample: bool = False) -> tuple[dict[str, list[dict]], list[dict]]:
     """Group offers by product. Offers that cannot be matched are returned for a person to look at.
 
     The product is named by its EAN, or by brand and part number when no store gives an EAN.
+    Without either, it still gets a page of its own, because one store's price over time is worth seeing.
     """
     eans_by_part: dict[str, set[str]] = {}
     for offer in offers:
@@ -69,6 +79,8 @@ def match(offers: list[dict], *, sample: bool = False) -> tuple[dict[str, list[d
         if product_id:
             products.setdefault(product_id, []).append(offer)
         else:
+            if not offer["ean"] and reason == "no EAN or part number":
+                products.setdefault(_own_id(offer), []).append(offer)
             unmatched[offer["store_id"], offer["sku"]] = {
                 "store_id": offer["store_id"],
                 "sku": offer["sku"],

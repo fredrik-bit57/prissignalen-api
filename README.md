@@ -24,7 +24,7 @@ Run the tests with `python -m pytest` (needs `pip install pytest`).
 
 ## How it decides
 
-- **Same product:** the same EAN with a correct check digit. Without one, the same brand and part number. Names are never compared. Everything else goes to `review.json` for a person to look at, and is never guessed.
+- **Same product:** the same EAN with a correct check digit. Without one, the same brand and part number. Names are never compared. Everything else goes to `review.json` for a person to look at, and is never guessed. A product with neither still gets a page of its own, with that one store's price over time.
 - **Food by description:** with `--described-url`, descriptions such as "mellanmjölk, 1,5 liter" are published like products. Which products fit is decided in the collection system. Here each shop gets its cheapest one for each day.
 - **Suspicious price:** below 30 percent or above 300 percent of what the shop charged over the last 14 days. It is left out and listed in `review.json`. A lasting change is accepted after about a week.
 - **Tags:** only the predefined ones in [`processor/tags.toml`](processor/tags.toml), given by words in the product's name or by where the store keeps it. Add or change a tag there.
