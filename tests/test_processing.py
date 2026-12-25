@@ -193,10 +193,24 @@ def test_a_description_shows_each_shops_cheapest_and_which_it_was():
 def test_descriptions_leave_exact_products_as_they_were():
     alone, _ = build(STORES, [offer()])
     both, _ = build(STORES, [offer()], described(offer()))
-    assert both[f"products/{EAN}.json"] == alone[f"products/{EAN}.json"]
+    marked = alone[f"products/{EAN}.json"] | {"covered_by": "mjolk-1-liter"}
+    assert both[f"products/{EAN}.json"] == marked
     assert "described" not in alone["search.json"]["products"][0]
 
 
 def test_a_description_without_prices_is_not_shown():
     files, _ = build(STORES, [offer()], described(offer(sku="9")))
     assert "products/mjolk-1-liter.json" not in files
+
+
+def test_an_exact_product_that_a_description_covers_is_marked():
+    def covered_by(*rows, more):
+        files, _ = build(STORES, list(rows), described(*more))
+        return files[f"products/{EAN}.json"].get("covered_by")
+
+    assert covered_by(offer(), more=[offer()]) == "mjolk-1-liter"
+    assert covered_by(offer(sku="9"), more=[offer()]) is None
+    # Another store's price would be lost.
+    assert covered_by(offer(), offer(store_id="b"), more=[offer()]) is None
+    # The description is not shown yet.
+    assert covered_by(offer(), more=[offer(sku="9")]) is None

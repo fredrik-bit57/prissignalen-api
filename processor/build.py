@@ -114,10 +114,21 @@ def build(stores: list[dict], offers: list[dict], described=None) -> tuple[dict[
                 "category": description["category"], "image_url": None, "described": True,
             }
             found.append((product, rows))
+    covered = {
+        (fitting["store_id"], fitting["sku"]): description["id"]
+        # The first description that fits is the one named, so they are gone through backwards.
+        for description in reversed(descriptions) if any(product["id"] == description["id"] for product, _ in found)
+        for fitting in description["products"]
+    }
     for product_id, rows in sorted(products.items()):
-        found.append(({"id": product_id} | {
+        product = {"id": product_id} | {
             field: _common(rows, field) for field in ("name", "brand", "category", "image_url")
-        }, rows))
+        }
+        places = {(row["store_id"], row["sku"]) for row in rows}
+        # Only when the description has every store's price for it, so that nothing is lost by hiding it.
+        if places <= covered.keys():
+            product["covered_by"] = covered[min(places)]
+        found.append((product, rows))
 
     files: dict[str, object] = {}
     search = []

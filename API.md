@@ -16,6 +16,7 @@ When `sample` is true, all prices are made up, and anything that shows them must
 ## Product
 
 - `described`: true when the product is a description, such as "Mellanmjölk, 1,5 liter", and left out otherwise. Its `id` is made from the text. Each shop's price is then for the cheapest product that fits, and `product_name` in offers and history says which one it was that day.
+- `covered_by`: the `id` of a description that this exact product fits, and left out otherwise. The site leaves such products out of its lists.
 - `tags`: ids of the product's tags, such as `["mat", "mjolk"]`. Their names, and the order to show them in, are in `meta.json`. A tag there can be without products.
 - `lowest_ore`: lowest `total_ore` among shops that do not say the product is out of stock, or null.
 - `verdict.level`: `lower`, `usual`, `higher` or `unknown`. Compares `lowest_ore` with `usual_ore`, the median lowest price over up to 90 earlier days. Within 5 percent is `usual`. Fewer than 14 earlier days gives `unknown`.
