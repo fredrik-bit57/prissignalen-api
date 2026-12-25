@@ -1,0 +1,156 @@
+# The predefined tags. Visitors see them in this order, and a tag without products is not shown.
+#   [id]                 small letters a-z, digits and hyphens; part of the tag's web address, so do not change it
+#   name = "..."         what visitors see
+#   category = "..."     "mat" or "elektronik"; only products of that kind can get the tag
+#   words = ["..."]      whole words or phrases in the product's name that give the tag
+#   sections = ["..."]   parts of the product's address at a store that give the tag, such as Coop's "mjolk"
+#   except = ["..."]     words or phrases in the name that stop the tag
+# A tag with neither words nor sections goes on every product of its category.
+# Case, accents and punctuation do not matter in words, so "Wh-1000xm5" and "wh 1000xm5" are the same.
+# A word never matches inside a longer one: "mjölk" does not match "mjölkchoklad" or "mellanmjölk".
+
+[mat]
+name = "Mat"
+category = "mat"
+
+[mjolk]
+name = "Mjölk"
+category = "mat"
+words = ["mjölk", "mellanmjölk", "lättmjölk", "standardmjölk", "minimjölk"]
+sections = ["mjolk"]
+
+[mejeri]
+name = "Mejeri"
+category = "mat"
+words = ["mjölk", "mellanmjölk", "lättmjölk", "standardmjölk", "minimjölk", "filmjölk", "yoghurt", "grädde", "vispgrädde", "matlagningsgrädde", "gräddfil", "crème fraiche", "kvarg", "smör", "ost"]
+sections = ["mjolk", "smor-margarin", "ost"]
+
+[ost]
+name = "Ost"
+category = "mat"
+words = ["ost", "västerbottensost", "hushållsost", "gorgonzola", "mozzarella", "parmesan", "halloumi", "fetaost"]
+sections = ["ost"]
+
+[smor]
+name = "Smör"
+category = "mat"
+words = ["smör", "bregott"]
+sections = ["smor-margarin"]
+
+[agg]
+name = "Ägg"
+category = "mat"
+words = ["ägg"]
+sections = ["agg"]
+
+[kott]
+name = "Kött och chark"
+category = "mat"
+words = ["köttfärs", "nötfärs", "blandfärs", "kycklingfilé", "falukorv", "korv", "bacon", "skinka", "julskinka"]
+sections = ["kott-fagel-chark"]
+
+[fisk]
+name = "Fisk"
+category = "mat"
+words = ["fisk", "lax", "laxfilé", "torsk", "torskfilé", "sill", "tonfisk", "räkor"]
+
+[brod]
+name = "Bröd"
+category = "mat"
+words = ["bröd", "knäckebröd", "rostbröd", "tunnbröd"]
+
+[pasta]
+name = "Pasta"
+category = "mat"
+words = ["pasta", "spaghetti", "makaroner", "penne", "fusilli", "lasagne"]
+
+[ris]
+name = "Ris"
+category = "mat"
+words = ["ris", "jasminris", "basmatiris"]
+sections = ["ris"]
+
+[flingor]
+name = "Flingor och gryn"
+category = "mat"
+words = ["flingor", "cornflakes", "müsli", "granola", "havregryn"]
+sections = ["flingor-musli"]
+
+[fardigmat]
+name = "Färdigmat"
+category = "mat"
+sections = ["fardigmat"]
+
+[saser]
+name = "Såser"
+category = "mat"
+words = ["ketchup", "tomatketchup", "senap", "majonnäs", "dressing"]
+sections = ["saser-dressing"]
+
+[kaffe]
+name = "Kaffe"
+category = "mat"
+words = ["kaffe", "bryggkaffe", "kokkaffe", "snabbkaffe", "kaffebönor"]
+
+[elektronik]
+name = "Elektronik"
+category = "elektronik"
+
+[tv]
+name = "TV"
+category = "elektronik"
+words = ["tv"]
+except = ["apple tv", "väggfäste", "tv bänk"]
+
+[usb]
+name = "USB"
+category = "elektronik"
+words = ["usb", "raspberry pi 5 power supply"]
+
+[mobil]
+name = "Mobil"
+category = "elektronik"
+words = ["iphone", "mobiltelefon", "smartphone"]
+except = ["skal", "fodral", "skärmskydd"]
+
+[surfplatta]
+name = "Surfplatta"
+category = "elektronik"
+words = ["ipad", "surfplatta"]
+except = ["skal", "fodral", "skärmskydd"]
+
+[dator]
+name = "Dator"
+category = "elektronik"
+words = ["dator", "laptop", "macbook", "chromebook", "enkortsdator"]
+
+[datordelar]
+name = "Datordelar"
+category = "elektronik"
+words = ["ryzen", "intel core", "processor", "grafikkort", "geforce", "radeon", "moderkort", "ssd", "ddr5"]
+except = ["dator", "laptop"]
+
+[tangentbord]
+name = "Tangentbord"
+category = "elektronik"
+words = ["tangentbord", "keyboard", "mx keys"]
+
+[horlurar]
+name = "Hörlurar"
+category = "elektronik"
+words = ["hörlurar", "headset", "airpods", "wh 1000xm5", "wh 1000xm6"]
+
+[smartklocka]
+name = "Smartklocka"
+category = "elektronik"
+words = ["smartklocka", "watch"]
+
+[laddare]
+name = "Laddare"
+category = "elektronik"
+words = ["laddare", "nätadapter", "power supply"]
+
+[dammsugare]
+name = "Dammsugare"
+category = "elektronik"
+words = ["dammsugare", "robotdammsugare", "roborock"]

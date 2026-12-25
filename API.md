@@ -4,8 +4,8 @@ Read by the website, and meant to be open to anyone. All files are JSON. All mon
 
 | Address | Answers |
 | --- | --- |
-| `/v1/meta.json` | When the data was made, its newest day, the stores, and `sample` |
-| `/v1/search.json` | Every product, with name, brand, category and lowest price now |
+| `/v1/meta.json` | When the data was made, its newest day, the stores, every tag, and `sample` |
+| `/v1/search.json` | Every product, with name, brand, category, tags and lowest price now |
 | `/v1/products/{id}.json` | One product, today's offers and whether the price is unusual |
 | `/v1/products/{id}/history.json` | Lowest price per day, and every shop's price per day |
 
@@ -15,6 +15,7 @@ When `sample` is true, all prices are made up, and anything that shows them must
 
 ## Product
 
+- `tags`: ids of the product's tags, such as `["mat", "mjolk"]`. Their names, and the order to show them in, are in `meta.json`. A tag there can be without products.
 - `lowest_ore`: lowest `total_ore` among shops that do not say the product is out of stock, or null.
 - `verdict.level`: `lower`, `usual`, `higher` or `unknown`. Compares `lowest_ore` with `usual_ore`, the median lowest price over up to 90 earlier days. Within 5 percent is `usual`. Fewer than 14 earlier days gives `unknown`.
 - `offers`: cheapest first, out of stock last. Offers more than two days older than the newest data are left out.

@@ -1,4 +1,5 @@
 import json
+import re
 from datetime import date, timedelta
 
 import pytest
@@ -6,6 +7,7 @@ import pytest
 from processor import prices
 from processor.build import BuildError, build, publish
 from processor.matching import normalise_ean
+from processor.tags import TAGS, tags_for
 
 EAN = "2900000000018"
 STORES = [{"id": s, "name": s.upper(), "sample": True, "branches": []} for s in ("a", "b")]
@@ -131,3 +133,29 @@ def test_publish_replaces_old_products(tmp_path):
     publish({"products/2.json": {"name": "Ägg"}}, tmp_path)
     assert not (tmp_path / "v1/products/1.json").exists()
     assert json.loads((tmp_path / "v1/products/2.json").read_text(encoding="utf-8")) == {"name": "Ägg"}
+
+
+def test_products_get_predefined_tags_only():
+    url = "https://www.coop.se/handla/varor/mejeri-agg/mjolk/mellanmjolk/x-1/"
+    files, _ = build(STORES, [offer(name="Färsk", url=url)])
+    tags = files["search.json"]["products"][0]["tags"]
+    assert tags == files[f"products/{EAN}.json"]["tags"] == ["mat", "mjolk", "mejeri"]
+    assert set(tags) <= {tag["id"] for tag in files["meta.json"]["tags"]}
+
+
+@pytest.mark.parametrize("name, category, expected", [
+    ('LG 48" OLED 4K Smart TV (2026)', "elektronik", ["elektronik", "tv"]),
+    ("Kabel USB-C 1 m", "elektronik", ["elektronik", "usb"]),
+    ("Väggfäste för TV", "elektronik", ["elektronik"]),
+    ("Mjölkchoklad", "mat", ["mat"]),
+    ("MJÖLK 3%", "mat", ["mat", "mjolk", "mejeri"]),
+])
+def test_tags_from_the_name(name, category, expected):
+    assert tags_for(name, category, set()) == expected
+
+
+def test_the_tag_list_has_no_mistakes():
+    for tag_id, tag in TAGS.items():
+        assert re.fullmatch(r"[a-z0-9-]+", tag_id)
+        assert tag["name"] and tag["category"] in ("mat", "elektronik")
+        assert set(tag) <= {"name", "category", "words", "sections", "except"}

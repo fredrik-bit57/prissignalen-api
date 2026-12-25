@@ -8,6 +8,7 @@ from pathlib import Path
 
 from processor import prices
 from processor.matching import match
+from processor.tags import public_tags, tags_for
 
 API_VERSION = 1
 
@@ -76,6 +77,7 @@ def build(stores: list[dict], offers: list[dict]) -> tuple[dict[str, object], di
             "category": _common(rows, "category"),
             "image_url": _common(rows, "image_url"),
         }
+        product["tags"] = tags_for(product["name"], product["category"], {row["url"] for row in rows})
         files[f"products/{product_id}.json"] = product | {
             "lowest_ore": lowest,
             "verdict": prices.verdict(lowest, days, latest_day),
@@ -98,6 +100,7 @@ def build(stores: list[dict], offers: list[dict]) -> tuple[dict[str, object], di
         "latest_day": latest_day,
         "sample": sample,
         "stores": [{key: s[key] for key in ("id", "name", "branches")} for s in stores],
+        "tags": public_tags(),
     }
     report = {
         "unmatched": unmatched,
