@@ -1,4 +1,11 @@
-"""Decides which offers are the same product, using the EAN and nothing else."""
+"""Decides which offers are the same product, using the EAN or the maker's part number.
+
+Names are never compared, because two different products can have almost the same name.
+"""
+
+import unicodedata
+
+MIN_PART_NUMBER_LENGTH = 4
 
 
 def normalise_ean(value: str | None) -> str | None:
@@ -17,14 +24,44 @@ def normalise_ean(value: str | None) -> str | None:
     return digits if total % 10 == 0 else None
 
 
+def _plain(text: str | None) -> str:
+    """Only a-z and 0-9, so "EX-1000" and "ex 1000" become the same."""
+    letters = unicodedata.normalize("NFKD", text or "").lower()
+    return "".join(c for c in letters if c.isascii() and c.isalnum())
+
+
+def part_key(offer: dict) -> str | None:
+    """Brand and part number together. A part number alone can be reused by another maker."""
+    brand, number = _plain(offer["brand"]), _plain(offer.get("mpn"))
+    if not brand or len(number) < MIN_PART_NUMBER_LENGTH:
+        return None
+    return f"{brand}-{number}"
+
+
 def match(offers: list[dict]) -> tuple[dict[str, list[dict]], list[dict]]:
-    """Group offers by product. Offers that cannot be matched are returned for a person to look at."""
+    """Group offers by product. Offers that cannot be matched are returned for a person to look at.
+
+    The product is named by its EAN, or by brand and part number when no store gives an EAN.
+    """
+    eans_by_part: dict[str, set[str]] = {}
+    for offer in offers:
+        ean, part = normalise_ean(offer["ean"]), part_key(offer)
+        if ean and part:
+            eans_by_part.setdefault(part, set()).add(ean)
+
     products: dict[str, list[dict]] = {}
     unmatched: dict[tuple, dict] = {}
     for offer in offers:
-        ean = normalise_ean(offer["ean"])
-        if ean:
-            products.setdefault(ean, []).append(offer)
+        product_id, part = normalise_ean(offer["ean"]), part_key(offer)
+        reason = "wrong EAN" if offer["ean"] else "no EAN or part number"
+        if not product_id and part:
+            eans = eans_by_part.get(part, set())
+            if len(eans) > 1:
+                reason = "part number belongs to several EANs"
+            else:
+                product_id = next(iter(eans), part)
+        if product_id:
+            products.setdefault(product_id, []).append(offer)
         else:
             unmatched[offer["store_id"], offer["sku"]] = {
                 "store_id": offer["store_id"],
@@ -32,6 +69,7 @@ def match(offers: list[dict]) -> tuple[dict[str, list[dict]], list[dict]]:
                 "name": offer["name"],
                 "url": offer["url"],
                 "ean": offer["ean"],
-                "reason": "wrong EAN" if offer["ean"] else "no EAN",
+                "mpn": offer.get("mpn"),
+                "reason": reason,
             }
     return products, list(unmatched.values())

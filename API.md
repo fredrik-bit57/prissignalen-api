@@ -11,7 +11,7 @@ Read by the website, and meant to be open to anyone. All files are JSON. All mon
 
 When `sample` is true, all prices are made up, and anything that shows them must say so.
 
-`id` is the product's EAN as 13 digits. Shops are given as `store_id` and, for chains with separate prices per shop, `branch_id`. Their names are in `meta.json`.
+`id` is the product's EAN as 13 digits, or brand and part number such as `exempel-ex1000` when no store gives an EAN. That `id` changes if a store later gives the EAN. Shops are given as `store_id` and, when prices differ between places, `branch_id`. Their names are in `meta.json`, where a branch's `kind` is `shop` or `delivery_area`.
 
 ## Product
 

@@ -32,7 +32,10 @@ def _offer_view(offer: dict) -> dict:
         )
     }
     view["total_ore"] = prices.total(offer)
-    view["unit_price"] = prices.unit_price(offer["price_ore"], offer["pack_amount"], offer["pack_unit"])
+    if offer.get("unit_price_ore"):
+        view["unit_price"] = {"ore": offer["unit_price_ore"], "per": offer["unit_price_per"]}
+    else:
+        view["unit_price"] = prices.unit_price(offer["price_ore"], offer["pack_amount"], offer["pack_unit"])
     view["observed_on"] = offer["date"]
     return view
 

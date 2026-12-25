@@ -83,7 +83,37 @@ def test_unit_price():
 
 def test_offers_without_a_valid_ean_go_to_review():
     _, report = build(STORES, [offer(), offer(store_id="b", sku="2", ean=None), offer(store_id="b", sku="3", ean="1")])
-    assert {u["reason"] for u in report["unmatched"]} == {"no EAN", "wrong EAN"}
+    assert {u["reason"] for u in report["unmatched"]} == {"no EAN or part number", "wrong EAN"}
+
+
+def test_part_number_joins_a_store_without_ean_to_one_with():
+    rows = [offer(brand="Exempel", mpn="EX-1000"), offer(store_id="b", ean=None, brand="EXEMPEL", mpn="ex 1000")]
+    files, report = build(STORES, rows)
+    assert len(files[f"products/{EAN}.json"]["offers"]) == 2
+    assert report["unmatched"] == []
+
+
+def test_part_number_alone_names_a_product_only_with_its_brand():
+    rows = [offer(ean=None, brand="Exempel", mpn="EX-1000"), offer(store_id="b", ean=None, brand="Annan", mpn="EX-1000")]
+    files, _ = build(STORES, rows)
+    assert {p["id"] for p in files["search.json"]["products"]} == {"exempel-ex1000", "annan-ex1000"}
+    _, report = build(STORES, [offer(), offer(store_id="b", ean=None, mpn="EX-1000")])
+    assert len(report["unmatched"]) == 1
+
+
+def test_part_number_shared_by_several_eans_is_not_guessed():
+    rows = [
+        offer(brand="Exempel", mpn="EX-1000"),
+        offer(store_id="b", sku="2", ean="2900000000025", brand="Exempel", mpn="EX-1000"),
+        offer(store_id="b", sku="3", ean=None, brand="Exempel", mpn="EX-1000"),
+    ]
+    _, report = build(STORES, rows)
+    assert [u["reason"] for u in report["unmatched"]] == ["part number belongs to several EANs"]
+
+
+def test_the_stores_own_unit_price_is_used_when_there_is_one():
+    files, _ = build(STORES, [offer(pack_amount=450, pack_unit="g", unit_price_ore=2200, unit_price_per="kg")])
+    assert files[f"products/{EAN}.json"]["offers"][0]["unit_price"] == {"ore": 2200, "per": "kg"}
 
 
 def test_sample_and_real_data_are_never_mixed():
