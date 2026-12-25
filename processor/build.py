@@ -51,7 +51,7 @@ def build(stores: list[dict], offers: list[dict]) -> tuple[dict[str, object], di
 
     latest_day = max(offer["date"] for offer in offers)
     accepted, suspicious = prices.split_suspicious(offers)
-    products, unmatched = match(accepted)
+    products, unmatched = match(accepted, sample=sample)
     if not products:
         raise BuildError("no offer could be matched to a product")
 

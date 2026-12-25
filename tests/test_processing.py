@@ -28,7 +28,12 @@ def offer(day=0, **changes):
     ("012345678905", "0012345678905"), ("96385074", "0000096385074"),
 ])
 def test_ean(raw, expected):
-    assert normalise_ean(raw) == expected
+    assert normalise_ean(raw, store_codes=True) == expected
+
+
+def test_a_stores_own_code_is_not_used_to_compare_real_stores():
+    assert normalise_ean(EAN) is None
+    assert normalise_ean("7310865001825") == "7310865001825"
 
 
 def test_same_product_in_two_stores_becomes_one():
@@ -83,7 +88,7 @@ def test_unit_price():
 
 def test_offers_without_a_valid_ean_go_to_review():
     _, report = build(STORES, [offer(), offer(store_id="b", sku="2", ean=None), offer(store_id="b", sku="3", ean="1")])
-    assert {u["reason"] for u in report["unmatched"]} == {"no EAN or part number", "wrong EAN"}
+    assert {u["reason"] for u in report["unmatched"]} == {"no EAN or part number", "wrong EAN or a store's own code"}
 
 
 def test_part_number_joins_a_store_without_ean_to_one_with():

@@ -1,0 +1,58 @@
+name: Process prices and publish the Products API
+
+on:
+  schedule:
+    # An hour after the prices are normally collected. A late collection is picked up the next day.
+    - cron: "37 5 * * *"
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: |
+          python3 -m venv "$RUNNER_TEMP/python"
+          "$RUNNER_TEMP/python/bin/pip" install --quiet pytest
+          "$RUNNER_TEMP/python/bin/python" -m pytest -q
+
+  publish:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}v1/meta.json
+    concurrency:
+      group: pages
+    steps:
+      - uses: actions/checkout@v6
+
+      # The collected offers are private, so reading them needs a token for that one repository.
+      - uses: actions/checkout@v6
+        with:
+          repository: fredrik-bit57/prissignalen-collection
+          ref: prices
+          path: offers
+          token: ${{ secrets.COLLECTION_TOKEN }}
+          persist-credentials: false
+
+      # The report of prices to review stays out of the published files and the public log.
+      - run: python3 -m processor --out public build --offers-url "file://$GITHUB_WORKSPACE/offers" --report "$RUNNER_TEMP/review.json"
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: public
+      - id: deployment
+        uses: actions/deploy-pages@v4

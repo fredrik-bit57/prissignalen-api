@@ -15,6 +15,13 @@ The Products API is then at http://127.0.0.1:8002/v1/search.json. To read offers
 
 Run the tests with `python -m pytest` (needs `pip install pytest`).
 
+## Publishing
+
+`.github/workflows/publish.yml` runs every day and on every change to `main`. It reads the `prices` branch of the private collection repository and publishes to https://fredrik-bit57.github.io/prissignalen-processing/v1/meta.json.
+
+- It needs a secret called `COLLECTION_TOKEN`: a fine-grained GitHub token that can only read the contents of `prissignalen-collection`. When the token expires, publishing stops until it is replaced.
+- GitHub turns off the daily run after 60 days without any change to this repository. It is turned on again under Actions.
+
 ## How it decides
 
 - **Same product:** the same EAN with a correct check digit. Without one, the same brand and part number. Names are never compared. Everything else goes to `review.json` for a person to look at, and is never guessed.

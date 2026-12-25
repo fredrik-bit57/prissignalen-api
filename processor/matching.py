@@ -8,8 +8,12 @@ import unicodedata
 MIN_PART_NUMBER_LENGTH = 4
 
 
-def normalise_ean(value: str | None) -> str | None:
-    """Return the EAN as 13 digits, or None when it is missing or its check digit is wrong."""
+def normalise_ean(value: str | None, *, store_codes: bool = False) -> str | None:
+    """Return the EAN as 13 digits, or None when it cannot be used to compare stores.
+
+    Codes starting with 2 are made up by each store for itself, for example for goods sold
+    by weight, so two stores can use the same one for different things. Only sample data allows them.
+    """
     if value is None:
         return None
     digits = value.strip()
@@ -20,6 +24,8 @@ def normalise_ean(value: str | None) -> str | None:
     if len(digits) not in (8, 12, 13) or int(digits) == 0:
         return None
     digits = digits.zfill(13)
+    if digits[0] == "2" and not store_codes:
+        return None
     total = sum(int(d) * (3 if i % 2 else 1) for i, d in enumerate(digits))
     return digits if total % 10 == 0 else None
 
@@ -38,22 +44,22 @@ def part_key(offer: dict) -> str | None:
     return f"{brand}-{number}"
 
 
-def match(offers: list[dict]) -> tuple[dict[str, list[dict]], list[dict]]:
+def match(offers: list[dict], *, sample: bool = False) -> tuple[dict[str, list[dict]], list[dict]]:
     """Group offers by product. Offers that cannot be matched are returned for a person to look at.
 
     The product is named by its EAN, or by brand and part number when no store gives an EAN.
     """
     eans_by_part: dict[str, set[str]] = {}
     for offer in offers:
-        ean, part = normalise_ean(offer["ean"]), part_key(offer)
+        ean, part = normalise_ean(offer["ean"], store_codes=sample), part_key(offer)
         if ean and part:
             eans_by_part.setdefault(part, set()).add(ean)
 
     products: dict[str, list[dict]] = {}
     unmatched: dict[tuple, dict] = {}
     for offer in offers:
-        product_id, part = normalise_ean(offer["ean"]), part_key(offer)
-        reason = "wrong EAN" if offer["ean"] else "no EAN or part number"
+        product_id, part = normalise_ean(offer["ean"], store_codes=sample), part_key(offer)
+        reason = "wrong EAN or a store's own code" if offer["ean"] else "no EAN or part number"
         if not product_id and part:
             eans = eans_by_part.get(part, set())
             if len(eans) > 1:
