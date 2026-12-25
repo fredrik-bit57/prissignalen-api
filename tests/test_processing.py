@@ -159,3 +159,44 @@ def test_the_tag_list_has_no_mistakes():
         assert re.fullmatch(r"[a-z0-9-]+", tag_id)
         assert tag["name"] and tag["category"] in ("mat", "elektronik")
         assert set(tag) <= {"name", "category", "words", "sections", "except"}
+
+
+DESCRIBED = {"id": "mjolk-1-liter", "text": "mjölk, 1 liter", "category": "mat", "products": [
+    {"store_id": "a", "sku": "1"}, {"store_id": "a", "sku": "2"}, {"store_id": "c", "sku": "1"},
+]}
+
+
+def described(*offers):
+    store = {"id": "c", "name": "C", "sample": True, "branches": [{"id": "x", "name": "X", "kind": "shop"}]}
+    return [STORES[0], store], list(offers), [DESCRIBED]
+
+
+def test_a_description_shows_each_shops_cheapest_and_which_it_was():
+    milk = dict(brand="Coop", name="Mjölk")
+    files, _ = build(STORES, [offer()], described(
+        offer(**milk), offer(sku="2", price_ore=900, brand="Arla", name="Arla Mjölk"), offer(sku="3", price_ore=1, **milk),
+        offer(1, price_ore=800, **milk), offer(1, sku="2", price_ore=700, in_stock=False, **milk),
+        offer(1, store_id="c", branch_id="x", price_ore=850, **milk),
+    ))
+    page = files["products/mjolk-1-liter.json"]
+    assert (page["name"], page["described"], page["lowest_ore"]) == ("Mjölk, 1 liter", True, 800)
+    assert [(o["store_id"], o["total_ore"], o["product_name"]) for o in page["offers"]] == [
+        ("a", 800, "Coop Mjölk"), ("c", 850, "Coop Mjölk"),
+    ]
+    days = files["products/mjolk-1-liter/history.json"]["lowest"]
+    assert [(d["lowest_ore"], d["product_name"]) for d in days] == [(900, "Arla Mjölk"), (800, "Coop Mjölk")]
+    assert files["search.json"]["products"][0]["id"] == "mjolk-1-liter"
+    assert "mjolk" in files["search.json"]["products"][0]["tags"]
+    assert [s["id"] for s in files["meta.json"]["stores"]] == ["a", "b", "c"]
+
+
+def test_descriptions_leave_exact_products_as_they_were():
+    alone, _ = build(STORES, [offer()])
+    both, _ = build(STORES, [offer()], described(offer()))
+    assert both[f"products/{EAN}.json"] == alone[f"products/{EAN}.json"]
+    assert "described" not in alone["search.json"]["products"][0]
+
+
+def test_a_description_without_prices_is_not_shown():
+    files, _ = build(STORES, [offer()], described(offer(sku="9")))
+    assert "products/mjolk-1-liter.json" not in files

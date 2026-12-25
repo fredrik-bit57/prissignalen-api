@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from processor import prices
+from processor.described import rows_for
 from processor.matching import match
 from processor.tags import public_tags, tags_for
 
@@ -38,59 +39,93 @@ def _offer_view(offer: dict) -> dict:
     else:
         view["unit_price"] = prices.unit_price(offer["price_ore"], offer["pack_amount"], offer["pack_unit"])
     view["observed_on"] = offer["date"]
+    if "product_name" in offer:
+        view["product_name"] = offer["product_name"]
     return view
 
 
-def build(stores: list[dict], offers: list[dict]) -> tuple[dict[str, object], dict]:
-    """Return the public files by path, and a private report of everything that needs a look."""
+def _all_stores(stores: list[dict], more: list[dict]) -> list[dict]:
+    """Every store once, with every branch it has in either list."""
+    found = {store["id"]: store | {"branches": list(store["branches"])} for store in stores}
+    for store in more:
+        known = found.setdefault(store["id"], store | {"branches": []})
+        ids = {branch["id"] for branch in known["branches"]}
+        known["branches"] += [branch for branch in store["branches"] if branch["id"] not in ids]
+    return [found[key] for key in sorted(found)]
+
+
+def _files(product: dict, rows: list[dict], latest_day: str) -> tuple[dict, dict, int | None]:
+    """The product's page, its history and its lowest price now."""
+    now = prices.current_offers(rows, latest_day)
+    days = prices.history(rows)
+    available = [o for o in now if o["in_stock"] is not False]
+    lowest = prices.total(available[0]) if available else None
+
+    by_shop = defaultdict(list)
+    for row in sorted(rows, key=lambda o: o["date"]):
+        day = {"date": row["date"], "total_ore": prices.total(row), "in_stock": row["in_stock"]}
+        if "product_name" in row:
+            day["product_name"] = row["product_name"]
+        by_shop[row["store_id"], row["branch_id"]].append(day)
+    page = product | {
+        "lowest_ore": lowest,
+        "verdict": prices.verdict(lowest, days, latest_day),
+        "offers": [_offer_view(o) for o in now],
+    }
+    history = {
+        "id": product["id"],
+        "lowest": days,
+        "shops": [
+            {"store_id": store, "branch_id": branch, "days": shop_days}
+            for (store, branch), shop_days in sorted(by_shop.items(), key=lambda i: (i[0][0], i[0][1] or ""))
+        ],
+    }
+    return page, history, lowest
+
+
+def build(stores: list[dict], offers: list[dict], described=None) -> tuple[dict[str, object], dict]:
+    """Return the public files by path, and a private report of everything that needs a look.
+
+    `described` is the stores, the offers and the descriptions of food by description, or None.
+    """
     if not offers:
         raise BuildError("there are no offers to process")
-    kinds = {store["sample"] for store in stores}
+    more_stores, more_offers, descriptions = described or ([], [], [])
+    kinds = {store["sample"] for store in [*stores, *more_stores]}
     if len(kinds) != 1:
         raise BuildError("sample prices and real prices must not be mixed")
     sample = kinds.pop()
 
-    latest_day = max(offer["date"] for offer in offers)
+    latest_day = max(offer["date"] for offer in [*offers, *more_offers])
     accepted, suspicious = prices.split_suspicious(offers)
     products, unmatched = match(accepted, sample=sample)
     if not products:
         raise BuildError("no offer could be matched to a product")
 
+    found = []
+    more_accepted, more_suspicious = prices.split_suspicious(more_offers)
+    for description in descriptions:
+        rows = rows_for(description, more_accepted)
+        # Nothing is shown until a store has had a price for it.
+        if rows:
+            text = description["text"]
+            product = {
+                "id": description["id"], "name": text[0].upper() + text[1:], "brand": None,
+                "category": description["category"], "image_url": None, "described": True,
+            }
+            found.append((product, rows))
+    for product_id, rows in sorted(products.items()):
+        found.append(({"id": product_id} | {
+            field: _common(rows, field) for field in ("name", "brand", "category", "image_url")
+        }, rows))
+
     files: dict[str, object] = {}
     search = []
-    for product_id, rows in sorted(products.items()):
-        now = prices.current_offers(rows, latest_day)
-        days = prices.history(rows)
-        available = [o for o in now if o["in_stock"] is not False]
-        lowest = prices.total(available[0]) if available else None
-
-        by_shop = defaultdict(list)
-        for row in sorted(rows, key=lambda o: o["date"]):
-            by_shop[row["store_id"], row["branch_id"]].append(
-                {"date": row["date"], "total_ore": prices.total(row), "in_stock": row["in_stock"]}
-            )
-
-        product = {
-            "id": product_id,
-            "name": _common(rows, "name"),
-            "brand": _common(rows, "brand"),
-            "category": _common(rows, "category"),
-            "image_url": _common(rows, "image_url"),
-        }
+    for product, rows in found:
         product["tags"] = tags_for(product["name"], product["category"], {row["url"] for row in rows})
-        files[f"products/{product_id}.json"] = product | {
-            "lowest_ore": lowest,
-            "verdict": prices.verdict(lowest, days, latest_day),
-            "offers": [_offer_view(o) for o in now],
-        }
-        files[f"products/{product_id}/history.json"] = {
-            "id": product_id,
-            "lowest": days,
-            "shops": [
-                {"store_id": store, "branch_id": branch, "days": shop_days}
-                for (store, branch), shop_days in sorted(by_shop.items(), key=lambda i: (i[0][0], i[0][1] or ""))
-            ],
-        }
+        page, history, lowest = _files(product, rows, latest_day)
+        files[f"products/{product['id']}.json"] = page
+        files[f"products/{product['id']}/history.json"] = history
         search.append(product | {"lowest_ore": lowest})
 
     files["search.json"] = {"products": search}
@@ -99,14 +134,14 @@ def build(stores: list[dict], offers: list[dict]) -> tuple[dict[str, object], di
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "latest_day": latest_day,
         "sample": sample,
-        "stores": [{key: s[key] for key in ("id", "name", "branches")} for s in stores],
+        "stores": [{key: s[key] for key in ("id", "name", "branches")} for s in _all_stores(stores, more_stores)],
         "tags": public_tags(),
     }
     report = {
         "unmatched": unmatched,
         "suspicious": [
             {key: o[key] for key in ("date", "store_id", "branch_id", "sku", "name", "price_ore", "url")}
-            for o in suspicious
+            for o in [*suspicious, *more_suspicious]
         ],
     }
     return files, report

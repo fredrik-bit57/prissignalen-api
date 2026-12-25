@@ -32,3 +32,10 @@ class OffersClient:
             for line in self._get(file["path"]).splitlines():
                 offers.append(json.loads(line) | {"date": file["date"]})
         return index["stores"], offers
+
+    def descriptions(self) -> list[dict]:
+        """What visitors can look up by description, and which products fit."""
+        answer = json.loads(self._get("descriptions.json"))
+        if answer["api_version"] != SUPPORTED_VERSION:
+            raise OffersApiError(f"descriptions version {answer['api_version']} is not supported")
+        return answer["descriptions"]

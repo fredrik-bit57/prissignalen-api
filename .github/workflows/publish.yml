@@ -49,7 +49,7 @@ jobs:
           persist-credentials: false
 
       # The report of prices to review stays out of the published files and the public log.
-      - run: python3 -m processor --out public build --offers-url "file://$GITHUB_WORKSPACE/offers" --report "$RUNNER_TEMP/review.json"
+      - run: python3 -m processor --out public build --offers-url "file://$GITHUB_WORKSPACE/offers" --described-url "file://$GITHUB_WORKSPACE/offers/described" --report "$RUNNER_TEMP/review.json"
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4

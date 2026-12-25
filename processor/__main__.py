@@ -19,7 +19,11 @@ class PublicFiles(SimpleHTTPRequestHandler):
 def run_build(args) -> int:
     try:
         stores, offers = OffersClient(args.offers_url).fetch()
-        files, report = build(stores, offers)
+        described = None
+        if args.described_url:
+            client = OffersClient(args.described_url)
+            described = (*client.fetch(), client.descriptions())
+        files, report = build(stores, offers, described)
     except (OffersApiError, BuildError) as error:
         print(f"Nothing was published: {error}", file=sys.stderr)
         return 1
@@ -46,6 +50,7 @@ def main() -> int:
 
     b = commands.add_parser("build", help="read the Offers API and publish the Products API")
     b.add_argument("--offers-url", default="http://127.0.0.1:8001")
+    b.add_argument("--described-url", help="where food by description is, if it should be included")
     b.add_argument("--report", type=Path, default=Path("review.json"))
     b.set_defaults(run=run_build)
 

@@ -75,6 +75,7 @@ def history(offers: list[dict]) -> list[dict]:
             days[offer["date"]] = offer
     return [
         {"date": day, "lowest_ore": total(o), "store_id": o["store_id"], "branch_id": o["branch_id"]}
+        | ({"product_name": o["product_name"]} if "product_name" in o else {})
         for day, o in sorted(days.items())
     ]
 
