@@ -51,26 +51,12 @@ jobs:
       # The report of prices to review stays out of the published files and the public log.
       - run: python3 -m processor --out public build --offers-url git:offers --described-url git:offers:described --report "$RUNNER_TEMP/review.json"
 
-      # Only until the site has moved to version 2: version 1, made by the code from before.
-      - uses: actions/checkout@v6
-        with:
-          ref: da9d2ff1ba25c49f0a5176a4f4a22b79016ec101
-          path: before
-      - run: |
-          mkdir files && git -C offers archive HEAD | tar -x -C files
-          cd before && python3 -m processor --out ../public build --offers-url "file://$GITHUB_WORKSPACE/files" --described-url "file://$GITHUB_WORKSPACE/files/described" --report "$RUNNER_TEMP/before.json"
-
       # Fingerprints and time stamps of the collected files, so that others can check them. They hold no prices.
       - name: Add the time stamps
         run: |
           mkdir -p public/stamps
           git -C offers archive HEAD stamps | tar -x -C public || true
           (cd public/stamps && find . -type f -name '20*' -printf '%f\n' | sort > /tmp/files && mv /tmp/files index.txt)
-
-      # Temporary: does GitHub Pages take as many files as a large grocery store needs?
-      - run: |
-          mkdir public/load-test
-          python3 -c "import json; [open(f'public/load-test/{n}.json', 'w').write(json.dumps({'made_up': True, 'n': n, 'filler': str(n) * 400})) for n in range(40000)]"
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
