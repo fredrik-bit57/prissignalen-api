@@ -1,7 +1,5 @@
 """Products that are a description, such as "mellanmjölk, 1,5 liter", instead of one exact product."""
 
-from processor import prices
-
 
 def cheapest_per_shop(offers: list[dict]) -> list[dict]:
     """Each shop's cheapest matching offer for each day, in stock if there is one.
@@ -9,7 +7,7 @@ def cheapest_per_shop(offers: list[dict]) -> list[dict]:
     All offers for one description have the same size, so the cheapest is also cheapest per litre.
     """
     best: dict[tuple, dict] = {}
-    for offer in sorted(offers, key=lambda o: (o["in_stock"] is False, prices.total(o), o["sku"])):
+    for offer in sorted(offers, key=lambda o: (o["in_stock"] is False, o["price_ore"], o["sku"])):
         best.setdefault((offer["date"], offer["store_id"], offer["branch_id"]), offer)
     return list(best.values())
 

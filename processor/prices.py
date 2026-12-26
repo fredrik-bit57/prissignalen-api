@@ -38,11 +38,6 @@ def split_suspicious(offers: list[dict]) -> tuple[list[dict], list[dict]]:
     return accepted, suspicious
 
 
-def total(offer: dict) -> int:
-    """Price including delivery. When delivery is not known, it is the price alone."""
-    return offer["price_ore"] + (offer["shipping_ore"] or 0)
-
-
 def unit_price(price_ore: int, amount: int | None, unit: str | None) -> dict | None:
     """The comparison price: per kilo, per litre or per piece."""
     if not amount:
@@ -55,26 +50,26 @@ def current_offers(offers: list[dict], latest_day: str) -> list[dict]:
     """Each shop's newest offer, cheapest first. Shops not seen for a few days are left out."""
     oldest = (date.fromisoformat(latest_day) - timedelta(days=CURRENT_MAX_AGE_DAYS)).isoformat()
     newest: dict[tuple, dict] = {}
-    for offer in sorted(offers, key=lambda o: (o["date"], -total(o))):
+    for offer in sorted(offers, key=lambda o: (o["date"], -o["price_ore"])):
         if offer["date"] >= oldest:
             newest[offer["store_id"], offer["branch_id"]] = offer
     return sorted(
         newest.values(),
-        key=lambda o: (o["in_stock"] is False, total(o), o["store_id"], o["branch_id"] or ""),
+        key=lambda o: (o["in_stock"] is False, o["price_ore"], o["store_id"], o["branch_id"] or ""),
     )
 
 
 def history(offers: list[dict]) -> list[dict]:
-    """The lowest total price each day among shops that had the product in stock."""
+    """The lowest price each day among shops that had the product in stock."""
     days: dict[str, dict] = {}
     for offer in offers:
         if offer["in_stock"] is False:
             continue
         best = days.get(offer["date"])
-        if best is None or total(offer) < total(best):
+        if best is None or offer["price_ore"] < best["price_ore"]:
             days[offer["date"]] = offer
     return [
-        {"date": day, "lowest_ore": total(o), "store_id": o["store_id"], "branch_id": o["branch_id"]}
+        {"date": day, "lowest_ore": o["price_ore"], "store_id": o["store_id"], "branch_id": o["branch_id"]}
         | ({"product_name": o["product_name"]} if "product_name" in o else {})
         for day, o in sorted(days.items())
     ]

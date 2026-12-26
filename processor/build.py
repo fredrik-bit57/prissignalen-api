@@ -29,13 +29,14 @@ def _offer_view(offer: dict) -> dict:
     view = {
         key: offer[key]
         for key in (
-            "store_id", "branch_id", "url", "price_ore", "shipping_ore",
+            "store_id", "branch_id", "url", "price_ore",
             "in_stock", "member_price_ore", "multibuy_quantity", "multibuy_total_ore",
         )
     }
     # Days saved before 2026-12-26 do not have these.
     view |= {key: offer.get(key) for key in ("deposit_ore", "max_per_customer")}
-    view["total_ore"] = prices.total(offer)
+    # Delivery is not part of any price. These two stay so that version 1 does not lose fields.
+    view |= {"total_ore": offer["price_ore"], "shipping_ore": None}
     if offer.get("unit_price_ore"):
         view["unit_price"] = {"ore": offer["unit_price_ore"], "per": offer["unit_price_per"]}
     else:
@@ -61,11 +62,11 @@ def _files(product: dict, rows: list[dict], latest_day: str) -> tuple[dict, dict
     now = prices.current_offers(rows, latest_day)
     days = prices.history(rows)
     available = [o for o in now if o["in_stock"] is not False]
-    lowest = prices.total(available[0]) if available else None
+    lowest = available[0]["price_ore"] if available else None
 
     by_shop = defaultdict(list)
     for row in sorted(rows, key=lambda o: o["date"]):
-        day = {"date": row["date"], "total_ore": prices.total(row), "in_stock": row["in_stock"]}
+        day = {"date": row["date"], "price_ore": row["price_ore"], "total_ore": row["price_ore"], "in_stock": row["in_stock"]}
         if "product_name" in row:
             day["product_name"] = row["product_name"]
         by_shop[row["store_id"], row["branch_id"]].append(day)

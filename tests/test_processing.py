@@ -46,17 +46,18 @@ def test_same_product_in_two_stores_becomes_one():
     assert product["lowest_ore"] == 900
 
 
-def test_delivery_counts_and_out_of_stock_does_not():
+def test_neither_delivery_nor_out_of_stock_counts():
     rows = [
         offer(price_ore=1000, shipping_ore=0),
         offer(store_id="b", price_ore=900, shipping_ore=500),
     ]
     files, _ = build(STORES, rows)
-    assert files[f"products/{EAN}.json"]["lowest_ore"] == 1000
-    rows[0]["in_stock"] = False
+    assert files[f"products/{EAN}.json"]["lowest_ore"] == 900
+    assert files[f"products/{EAN}.json"]["offers"][0]["shipping_ore"] is None
+    rows[1]["in_stock"] = False
     files, _ = build(STORES, rows)
-    assert files[f"products/{EAN}.json"]["lowest_ore"] == 1400
-    assert files[f"products/{EAN}/history.json"]["lowest"][0]["store_id"] == "b"
+    assert files[f"products/{EAN}.json"]["lowest_ore"] == 1000
+    assert files[f"products/{EAN}/history.json"]["lowest"][0]["store_id"] == "a"
 
 
 def test_typo_is_set_aside_but_a_lasting_change_is_accepted():
