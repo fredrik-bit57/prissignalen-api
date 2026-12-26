@@ -26,6 +26,12 @@ def _common(rows: list[dict], field: str):
     return Counter(sorted(values)).most_common(1)[0][0] if values else None
 
 
+def _given_categories(rows: list[dict]) -> set[str]:
+    """What the stores say that the product is, in the newest data."""
+    newest = max(last_day(row) for row in rows)
+    return {category for row in rows if last_day(row) == newest for category in row.get("store_categories") or []}
+
+
 def _offer_view(offer: dict) -> dict:
     view = {
         key: offer[key]
@@ -34,8 +40,8 @@ def _offer_view(offer: dict) -> dict:
             "in_stock", "member_price_ore", "multibuy_quantity", "multibuy_total_ore",
         )
     }
-    # Days saved before 2026-12-26 do not have these.
-    view |= {key: offer.get(key) for key in ("deposit_ore", "max_per_customer")}
+    # The first days saved do not have these.
+    view |= {key: offer.get(key) for key in ("deposit_ore", "max_per_customer", "price_per")}
     if offer.get("unit_price_ore"):
         view["unit_price"] = {"ore": offer["unit_price_ore"], "per": offer["unit_price_per"]}
     else:
@@ -125,6 +131,9 @@ def build(stores: list[dict], offers: list[dict], described=None) -> tuple[dict[
         product = {"id": product_id} | {
             field: _common(rows, field) for field in ("name", "brand", "category", "image_url")
         }
+        # Matching keeps goods sold by weight apart from the same goods in packs, so this is the same in every row.
+        if per := rows[0].get("price_per"):
+            product["price_per"] = per
         places = {(row["store_id"], row["sku"]) for row in rows}
         # Only when the description has every store's price for it, so that nothing is lost by hiding it.
         if places <= covered.keys():
@@ -134,7 +143,7 @@ def build(stores: list[dict], offers: list[dict], described=None) -> tuple[dict[
     files: dict[str, object] = {}
     search = []
     for product, rows in found:
-        product["tags"] = tags_for(product["name"], product["category"], {row["url"] for row in rows})
+        product["tags"] = tags_for(product["name"], product["category"], {row["url"] for row in rows}, _given_categories(rows))
         page, lowest = _page(product, rows, latest_day)
         files[f"products/{product['id']}.json"] = page
         # Every visitor loads the whole list, so it only has what is needed to search and to show the results.

@@ -57,6 +57,7 @@ def match(offers: list[dict], *, sample: bool = False) -> tuple[dict[str, list[d
     """Group offers by product. Offers that cannot be matched are returned for a person to look at.
 
     The product is named by its EAN, or by brand and part number when no store gives an EAN.
+    Goods sold by weight have a price for a kilo, and `--kg` last in their name.
     Without either, it still gets a page of its own, because one store's price over time is worth seeing.
     """
     eans_by_part: dict[str, set[str]] = {}
@@ -76,6 +77,10 @@ def match(offers: list[dict], *, sample: bool = False) -> tuple[dict[str, list[d
                 reason = "part number belongs to several EANs"
             else:
                 product_id = next(iter(eans), part)
+        # A price for a kilo is never compared with a price for one item, so it is a product of its own.
+        per = offer.get("price_per")
+        if per:
+            product_id = f"{product_id or _own_id(offer)}--{per}"
         if product_id:
             products.setdefault(product_id, []).append(offer)
         else:

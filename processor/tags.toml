@@ -1,11 +1,16 @@
 # The predefined tags. Visitors see them in this order, and a tag without products is not shown.
+# They are also the official categories of Öppen prislapp, site/oppen-prislapp/kategorier.json in the prissignalen
+# repository, with the same ids and names. Change both together, and never remove or rename an id that is there.
+# When a store gives a product official categories, they are used, and nothing below is guessed for that product.
 #   [id]                 small letters a-z, digits and hyphens; part of the tag's web address, so do not change it
 #   name = "..."         what visitors see. The English name is in site/english.js in the prissignalen repository
 #   category = "..."     "mat" or "elektronik"; only products of that kind can get the tag
+#   parent = "..."       a product with this tag gets the parent too, when a store has given the category
+#   official = false     only our own, and not in the standard
 #   words = ["..."]      whole words or phrases in the product's name that give the tag
 #   sections = ["..."]   parts of the product's address at a store that give the tag, such as Coop's "mjolk"
 #   except = ["..."]     words or phrases in the name that stop the tag
-# A tag with neither words nor sections goes on every product of its category.
+# A tag with neither words nor sections goes on every product of its category. With words = [], only stores can give it.
 # Case, accents and punctuation do not matter in words, so "Wh-1000xm5" and "wh 1000xm5" are the same.
 # A word never matches inside a longer one: "mjölk" does not match "mjölkchoklad" or "mellanmjölk".
 
@@ -13,90 +18,159 @@
 name = "Mat"
 category = "mat"
 
-[mjolk]
-name = "Mjölk"
-category = "mat"
-words = ["mjölk", "mellanmjölk", "lättmjölk", "standardmjölk", "minimjölk"]
-sections = ["mjolk"]
-
 [mejeri]
 name = "Mejeri"
 category = "mat"
+parent = "mat"
 words = ["mjölk", "mellanmjölk", "lättmjölk", "standardmjölk", "minimjölk", "filmjölk", "yoghurt", "grädde", "vispgrädde", "matlagningsgrädde", "gräddfil", "crème fraiche", "kvarg", "smör", "ost"]
 sections = ["mjolk", "smor-margarin", "ost"]
+
+[mjolk]
+name = "Mjölk"
+category = "mat"
+parent = "mejeri"
+words = ["mjölk", "mellanmjölk", "lättmjölk", "standardmjölk", "minimjölk"]
+sections = ["mjolk"]
+
+[yoghurt]
+name = "Yoghurt och fil"
+category = "mat"
+parent = "mejeri"
+words = ["yoghurt", "filmjölk", "fil"]
+sections = ["yoghurt", "fil"]
 
 [ost]
 name = "Ost"
 category = "mat"
+parent = "mejeri"
 words = ["ost", "västerbottensost", "hushållsost", "gorgonzola", "mozzarella", "parmesan", "halloumi", "fetaost"]
 sections = ["ost"]
 
 [smor]
 name = "Smör"
 category = "mat"
+parent = "mejeri"
 words = ["smör", "bregott"]
 sections = ["smor-margarin"]
 
 [agg]
 name = "Ägg"
 category = "mat"
+parent = "mat"
 words = ["ägg"]
 sections = ["agg"]
 
 [kott]
 name = "Kött och chark"
 category = "mat"
+parent = "mat"
 words = ["köttfärs", "nötfärs", "blandfärs", "kycklingfilé", "kycklingbröstfilé", "falukorv", "korv", "bacon", "skinka", "julskinka"]
 sections = ["kott-fagel-chark"]
 
 [fisk]
 name = "Fisk"
 category = "mat"
+parent = "mat"
 words = ["fisk", "lax", "laxfilé", "torsk", "torskfilé", "sill", "tonfisk", "räkor"]
+
+[frukt-gront]
+name = "Frukt och grönt"
+category = "mat"
+parent = "mat"
+words = ["äpple", "äpplen", "bananer", "tomater", "potatis", "gurka", "morötter", "paprika"]
+except = ["krossade tomater"]
+sections = ["frukt-gronsaker"]
 
 [brod]
 name = "Bröd"
 category = "mat"
+parent = "mat"
 words = ["bröd", "knäckebröd", "rostbröd", "tunnbröd"]
 
 [pasta]
 name = "Pasta"
 category = "mat"
+parent = "mat"
 words = ["pasta", "spaghetti", "makaroner", "penne", "fusilli", "lasagne"]
 
 [ris]
 name = "Ris"
 category = "mat"
+parent = "mat"
 words = ["ris", "jasminris", "basmatiris"]
 sections = ["ris"]
 
 [flingor]
 name = "Flingor och gryn"
 category = "mat"
+parent = "mat"
 words = ["flingor", "cornflakes", "müsli", "granola", "havregryn"]
 sections = ["flingor-musli"]
 
 [fardigmat]
 name = "Färdigmat"
 category = "mat"
+parent = "mat"
 sections = ["fardigmat"]
 
 [saser]
 name = "Såser"
 category = "mat"
+parent = "mat"
 words = ["ketchup", "tomatketchup", "senap", "majonnäs", "dressing"]
 sections = ["saser-dressing"]
 
 [skafferi]
 name = "Skafferi"
 category = "mat"
+parent = "mat"
 words = ["vetemjöl", "strösocker", "rapsolja", "krossade tomater"]
 sections = ["skafferi", "olja-vinager"]
+
+[godis]
+name = "Godis och snacks"
+category = "mat"
+parent = "mat"
+words = ["godis", "choklad", "chips"]
+
+[barnmat]
+name = "Barnmat"
+category = "mat"
+parent = "mat"
+words = ["barnmat", "välling"]
+
+[dryck]
+name = "Dryck"
+category = "mat"
+parent = "mat"
+words = ["läsk", "juice", "mineralvatten", "kaffe", "bryggkaffe", "kokkaffe", "snabbkaffe", "kaffebönor", "te"]
 
 [kaffe]
 name = "Kaffe"
 category = "mat"
+parent = "dryck"
 words = ["kaffe", "bryggkaffe", "kokkaffe", "snabbkaffe", "kaffebönor"]
+
+[te]
+name = "Te"
+category = "mat"
+parent = "dryck"
+words = ["te", "tepåsar"]
+
+[hygien]
+name = "Hygien och skönhet"
+category = "mat"
+words = []
+
+[stad]
+name = "Städ och tvätt"
+category = "mat"
+words = []
+
+[djur]
+name = "Djurmat och djurtillbehör"
+category = "mat"
+words = []
 
 [elektronik]
 name = "Elektronik"
@@ -105,89 +179,142 @@ category = "elektronik"
 [tv]
 name = "TV"
 category = "elektronik"
+parent = "elektronik"
 words = ["tv", "oledb6e"]
 except = ["apple tv", "väggfäste", "tv bänk"]
 
-[usb]
-name = "USB"
+[horlurar]
+name = "Hörlurar"
 category = "elektronik"
-words = ["usb", "raspberry pi 5 power supply"]
+parent = "elektronik"
+words = ["earbuds", "hörlurar", "headset", "airpods", "wh 1000xm5", "wh 1000xm6"]
+
+[hogtalare]
+name = "Högtalare"
+category = "elektronik"
+parent = "elektronik"
+words = ["högtalare", "soundbar"]
 
 [mobil]
 name = "Mobil"
 category = "elektronik"
+parent = "elektronik"
 words = ["galaxy s26", "iphone", "mobiltelefon", "smartphone"]
 except = ["skal", "fodral", "skärmskydd"]
+
+[smartklocka]
+name = "Smartklocka"
+category = "elektronik"
+parent = "elektronik"
+words = ["smartklocka", "watch"]
 
 [surfplatta]
 name = "Surfplatta"
 category = "elektronik"
+parent = "elektronik"
 words = ["ipad", "surfplatta"]
 except = ["skal", "fodral", "skärmskydd"]
+
+[lasplatta]
+name = "Läsplatta"
+category = "elektronik"
+parent = "elektronik"
+words = ["läsplatta", "kobo", "kindle"]
 
 [dator]
 name = "Dator"
 category = "elektronik"
+parent = "elektronik"
 words = ["dator", "laptop", "macbook", "chromebook", "enkortsdator"]
 
 [datordelar]
 name = "Datordelar"
 category = "elektronik"
+parent = "elektronik"
 words = ["rtx", "ryzen", "intel core", "processor", "grafikkort", "geforce", "radeon", "moderkort", "ssd", "ddr5"]
 except = ["dator", "laptop", "macbook"]
+
+[bildskarm]
+name = "Bildskärm"
+category = "elektronik"
+parent = "elektronik"
+words = ["bildskärm", "gamingskärm"]
 
 [tangentbord]
 name = "Tangentbord"
 category = "elektronik"
+parent = "elektronik"
 words = ["mx keypad", "tangentbord", "keyboard", "mx keys"]
-
-[horlurar]
-name = "Hörlurar"
-category = "elektronik"
-words = ["earbuds", "hörlurar", "headset", "airpods", "wh 1000xm5", "wh 1000xm6"]
-
-[smartklocka]
-name = "Smartklocka"
-category = "elektronik"
-words = ["smartklocka", "watch"]
-
-[laddare]
-name = "Laddare"
-category = "elektronik"
-words = ["laddare", "nätadapter", "power supply"]
-
-[dammsugare]
-name = "Dammsugare"
-category = "elektronik"
-words = ["dammsugare", "robotdammsugare", "roborock"]
-
-[spel]
-name = "Spel"
-category = "elektronik"
-words = ["playstation", "xbox", "nintendo", "steam deck", "meta quest", "gaming mus", "gaming headset"]
 
 [datormus]
 name = "Datormus"
 category = "elektronik"
+parent = "elektronik"
 words = ["mus", "gaming mus", "mx anywhere", "superlight", "basilisk"]
 except = ["musmatta"]
 
-[lasplatta]
-name = "Läsplatta"
+[skrivare]
+name = "Skrivare"
 category = "elektronik"
-words = ["läsplatta", "kobo", "kindle"]
+parent = "elektronik"
+words = ["skrivare", "bläckstråleskrivare", "laserskrivare"]
 
 [natverk]
 name = "Nätverk"
 category = "elektronik"
+parent = "elektronik"
 words = ["router", "accesspunkt", "tp link deco", "unifi"]
 
 [kamera]
 name = "Kamera"
 category = "elektronik"
+parent = "elektronik"
 words = ["kamera", "webbkamera", "insta360", "gopro", "mx brio"]
+
+[spel]
+name = "Spel"
+category = "elektronik"
+parent = "elektronik"
+words = ["playstation", "xbox", "nintendo", "steam deck", "meta quest", "gaming mus", "gaming headset"]
+
+[laddare]
+name = "Laddare"
+category = "elektronik"
+parent = "elektronik"
+words = ["laddare", "nätadapter", "power supply"]
+
+[kablar]
+name = "Kablar och adaptrar"
+category = "elektronik"
+parent = "elektronik"
+words = ["kabel", "usb c kabel", "hdmi kabel"]
+
+[usb]
+name = "USB"
+category = "elektronik"
+official = false
+words = ["usb", "raspberry pi 5 power supply"]
 
 [belysning]
 name = "Belysning"
 category = "elektronik"
+parent = "elektronik"
 words = ["philips hue", "lampa"]
+
+[vitvaror]
+name = "Vitvaror"
+category = "elektronik"
+parent = "elektronik"
+words = ["tvättmaskin", "torktumlare", "diskmaskin", "kylskåp", "frys", "spis"]
+
+[koksapparater]
+name = "Köksapparater"
+category = "elektronik"
+parent = "elektronik"
+words = ["airfryer", "kaffebryggare", "vattenkokare", "mikrovågsugn", "brödrost"]
+
+[dammsugare]
+name = "Dammsugare"
+category = "elektronik"
+parent = "elektronik"
+words = ["dammsugare", "robotdammsugare", "roborock"]

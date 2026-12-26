@@ -142,18 +142,18 @@ def test_products_get_predefined_tags_only():
     url = "https://www.coop.se/handla/varor/mejeri-agg/mjolk/mellanmjolk/x-1/"
     files, _ = build(STORES, [offer(name="Färsk", url=url)])
     tags = files["search.json"]["products"][0]["tags"]
-    assert tags == files[f"products/{EAN}.json"]["tags"] == ["mat", "mjolk", "mejeri"]
+    assert tags == files[f"products/{EAN}.json"]["tags"] == ["mat", "mejeri", "mjolk"]
     assert set(tags) <= {tag["id"] for tag in files["meta.json"]["tags"]}
 
 
 @pytest.mark.parametrize("name, category, expected", [
     ('LG 48" OLED 4K Smart TV (2026)', "elektronik", ["elektronik", "tv"]),
-    ("Kabel USB-C 1 m", "elektronik", ["elektronik", "usb"]),
+    ("Kabel USB-C 1 m", "elektronik", ["elektronik", "kablar", "usb"]),
     ("Väggfäste för TV", "elektronik", ["elektronik"]),
     ("Mjölkchoklad", "mat", ["mat"]),
-    ("MJÖLK 3%", "mat", ["mat", "mjolk", "mejeri"]),
+    ("MJÖLK 3%", "mat", ["mat", "mejeri", "mjolk"]),
     ("Apple MacBook Pro 14 M5 Pro Chip / 1TB SSD", "elektronik", ["elektronik", "dator"]),
-    ("Logitech G PRO X3 SUPERSTRIKE Trådlös Gaming-mus", "elektronik", ["elektronik", "spel", "datormus"]),
+    ("Logitech G PRO X3 SUPERSTRIKE Trådlös Gaming-mus", "elektronik", ["elektronik", "datormus", "spel"]),
 ])
 def test_tags_from_the_name(name, category, expected):
     assert tags_for(name, category, set()) == expected
@@ -163,7 +163,8 @@ def test_the_tag_list_has_no_mistakes():
     for tag_id, tag in TAGS.items():
         assert re.fullmatch(r"[a-z0-9-]+", tag_id)
         assert tag["name"] and tag["category"] in ("mat", "elektronik")
-        assert set(tag) <= {"name", "category", "words", "sections", "except"}
+        assert set(tag) <= {"name", "category", "parent", "official", "words", "sections", "except"}
+        assert tag.get("parent", "mat") in TAGS
 
 
 DESCRIBED = {"id": "mjolk-1-liter", "text": "mjölk, 1 liter", "category": "mat", "products": [
@@ -264,3 +265,24 @@ def test_the_same_price_day_after_day_is_one_period_and_a_missing_day_is_a_gap(t
         ]
         assert page["offers"][0]["observed_on"] == "2026-09-06"
         assert files["meta.json"]["latest_day"] == "2026-09-06"
+
+
+def test_a_price_for_a_kilo_is_never_compared_with_a_price_for_one():
+    ean = "7310865001825"
+    files, _ = build(STORES, [
+        offer(store_id="a", ean=ean), offer(store_id="a", sku="2", ean=ean, price_per="kg"), offer(store_id="b", ean=ean, price_per="kg"),
+        # The code in the shop's own scales is not for other stores, but the product still has a page.
+        offer(store_id="b", sku="3", ean="2300000000003", price_per="kg"),
+    ])
+    found = {p["id"]: p.get("price_per") for p in files["search.json"]["products"]}
+    assert found == {ean: None, f"{ean}--kg": "kg", "b--3--kg": "kg"}
+    assert [o["price_per"] for o in files[f"products/{ean}--kg.json"]["offers"]] == ["kg", "kg"]
+
+
+def test_a_category_from_the_store_goes_before_our_guess():
+    # The name would have given headphones. USB is our own tag, so it is still guessed.
+    assert tags_for("Hörlurar med USB", "elektronik", set(), ["hogtalare", "egen-kategori"]) == ["elektronik", "hogtalare", "usb"]
+    assert tags_for("Schampo", "mat", set(), ["hygien"]) == ["hygien"]
+    assert tags_for("Mjölk", "mat", set(), ["egen-kategori", "usb"]) == tags_for("Mjölk", "mat", set())
+    files, _ = build(STORES, [offer(store_id="a", name="WH-1", store_categories=["mjolk"]), offer(store_id="b")])
+    assert files["search.json"]["products"][0]["tags"] == ["mat", "mejeri", "mjolk"]
