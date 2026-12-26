@@ -4,6 +4,8 @@ from collections import defaultdict
 from datetime import date, timedelta
 from statistics import median
 
+from processor.periods import by_day, days_of, last_day
+
 SUSPICIOUS_WINDOW_DAYS = 14
 SUSPICIOUS_LOW = 0.3
 SUSPICIOUS_HIGH = 3.0
@@ -27,10 +29,15 @@ def split_suspicious(offers: list[dict]) -> tuple[list[dict], list[dict]]:
 
     accepted, suspicious = [], []
     for rows in series.values():
-        rows.sort(key=lambda o: o["date"])
-        for offer in rows:
+        lowest, highest = min(o["price_ore"] for o in rows), max(o["price_ore"] for o in rows)
+        # Most prices never move this far, and then no day has to be looked at.
+        if lowest >= highest * SUSPICIOUS_LOW and highest <= lowest * SUSPICIOUS_HIGH:
+            accepted += rows
+            continue
+        days = sorted(by_day(rows), key=lambda o: o["date"])
+        for offer in days:
             since = (date.fromisoformat(offer["date"]) - timedelta(days=SUSPICIOUS_WINDOW_DAYS)).isoformat()
-            before = [o["price_ore"] for o in rows if since <= o["date"] < offer["date"]]
+            before = [o["price_ore"] for o in days if since <= o["date"] < offer["date"]]
             if before and not SUSPICIOUS_LOW <= offer["price_ore"] / median(before) <= SUSPICIOUS_HIGH:
                 suspicious.append(offer)
             else:
@@ -50,8 +57,8 @@ def current_offers(offers: list[dict], latest_day: str) -> list[dict]:
     """Each shop's newest offer, cheapest first. Shops not seen for a few days are left out."""
     oldest = (date.fromisoformat(latest_day) - timedelta(days=CURRENT_MAX_AGE_DAYS)).isoformat()
     newest: dict[tuple, dict] = {}
-    for offer in sorted(offers, key=lambda o: (o["date"], -o["price_ore"])):
-        if offer["date"] >= oldest:
+    for offer in sorted(offers, key=lambda o: (last_day(o), -o["price_ore"])):
+        if last_day(offer) >= oldest:
             newest[offer["store_id"], offer["branch_id"]] = offer
     return sorted(
         newest.values(),
@@ -65,9 +72,10 @@ def history(offers: list[dict]) -> list[dict]:
     for offer in offers:
         if offer["in_stock"] is False:
             continue
-        best = days.get(offer["date"])
-        if best is None or offer["price_ore"] < best["price_ore"]:
-            days[offer["date"]] = offer
+        for day in days_of(offer):
+            best = days.get(day)
+            if best is None or offer["price_ore"] < best["price_ore"]:
+                days[day] = offer
     return [
         {"date": day, "lowest_ore": o["price_ore"], "store_id": o["store_id"], "branch_id": o["branch_id"]}
         | ({"product_name": o["product_name"]} if "product_name" in o else {})

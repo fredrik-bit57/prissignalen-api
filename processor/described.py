@@ -1,5 +1,7 @@
 """Products that are a description, such as "mellanmjölk, 1,5 liter", instead of one exact product."""
 
+from processor.periods import by_day
+
 
 def cheapest_per_shop(offers: list[dict]) -> list[dict]:
     """Each shop's cheapest matching offer for each day, in stock if there is one.
@@ -15,7 +17,7 @@ def cheapest_per_shop(offers: list[dict]) -> list[dict]:
 def rows_for(description: dict, offers: list[dict]) -> list[dict]:
     wanted = {(product["store_id"], product["sku"]) for product in description["products"]}
     fitting = [offer for offer in offers if (offer["store_id"], offer["sku"]) in wanted]
-    return [offer | {"product_name": _full_name(offer)} for offer in cheapest_per_shop(fitting)]
+    return [offer | {"product_name": _full_name(offer)} for offer in cheapest_per_shop(by_day(fitting))]
 
 
 def _full_name(offer: dict) -> str:

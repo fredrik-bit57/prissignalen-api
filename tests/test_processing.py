@@ -1,5 +1,6 @@
 import json
 import re
+import subprocess
 from datetime import date, timedelta
 
 import pytest
@@ -7,6 +8,7 @@ import pytest
 from processor import prices
 from processor.build import BuildError, build, publish
 from processor.matching import normalise_ean
+from processor.offers_client import OffersClient
 from processor.tags import TAGS, tags_for
 
 EAN = "2900000000018"
@@ -53,11 +55,11 @@ def test_neither_delivery_nor_out_of_stock_counts():
     ]
     files, _ = build(STORES, rows)
     assert files[f"products/{EAN}.json"]["lowest_ore"] == 900
-    assert files[f"products/{EAN}.json"]["offers"][0]["shipping_ore"] is None
+    assert "shipping_ore" not in files[f"products/{EAN}.json"]["offers"][0]
     rows[1]["in_stock"] = False
     files, _ = build(STORES, rows)
     assert files[f"products/{EAN}.json"]["lowest_ore"] == 1000
-    assert files[f"products/{EAN}/history.json"]["lowest"][0]["store_id"] == "a"
+    assert files[f"products/{EAN}.json"]["history"]["lowest"][0]["store_id"] == "a"
 
 
 def test_typo_is_set_aside_but_a_lasting_change_is_accepted():
@@ -132,8 +134,8 @@ def test_sample_and_real_data_are_never_mixed():
 def test_publish_replaces_old_products(tmp_path):
     publish({"products/1.json": {}}, tmp_path)
     publish({"products/2.json": {"name": "Ägg"}}, tmp_path)
-    assert not (tmp_path / "v1/products/1.json").exists()
-    assert json.loads((tmp_path / "v1/products/2.json").read_text(encoding="utf-8")) == {"name": "Ägg"}
+    assert not (tmp_path / "v2/products/1.json").exists()
+    assert json.loads((tmp_path / "v2/products/2.json").read_text(encoding="utf-8")) == {"name": "Ägg"}
 
 
 def test_products_get_predefined_tags_only():
@@ -183,10 +185,10 @@ def test_a_description_shows_each_shops_cheapest_and_which_it_was():
     ))
     page = files["products/mjolk-1-liter.json"]
     assert (page["name"], page["described"], page["lowest_ore"]) == ("Mjölk, 1 liter", True, 800)
-    assert [(o["store_id"], o["total_ore"], o["product_name"]) for o in page["offers"]] == [
+    assert [(o["store_id"], o["price_ore"], o["product_name"]) for o in page["offers"]] == [
         ("a", 800, "Coop Mjölk"), ("c", 850, "Coop Mjölk"),
     ]
-    days = files["products/mjolk-1-liter/history.json"]["lowest"]
+    days = page["history"]["lowest"]
     assert [(d["lowest_ore"], d["product_name"]) for d in days] == [(900, "Arla Mjölk"), (800, "Coop Mjölk")]
     assert files["search.json"]["products"][0]["id"] == "mjolk-1-liter"
     assert "mjolk" in files["search.json"]["products"][0]["tags"]
@@ -222,7 +224,7 @@ def test_an_exact_product_that_a_description_covers_is_marked():
 def test_deposit_and_limit_are_passed_on_but_never_change_the_price():
     files, _ = build(STORES, [offer(store_id="a", deposit_ore=200, max_per_customer=2), offer(store_id="b")])
     first, second = files[f"products/{EAN}.json"]["offers"]
-    assert (first["deposit_ore"], first["max_per_customer"], first["total_ore"]) == (200, 2, 1000)
+    assert (first["deposit_ore"], first["max_per_customer"], first["price_ore"]) == (200, 2, 1000)
     assert (second["deposit_ore"], second["max_per_customer"]) == (None, None)
 
 
@@ -232,3 +234,33 @@ def test_a_product_nobody_else_can_be_compared_with_has_a_page_of_its_own():
     ids = {p["id"] for p in files["search.json"]["products"]}
     assert len(ids) == 3 and {EAN, "b--929"} < ids
     assert len(report["unmatched"]) == 2
+
+
+def test_the_same_price_day_after_day_is_one_period_and_a_missing_day_is_a_gap(tmp_path):
+    seen = {0: 1000, 1: 1000, 2: 1200, 4: 1200, 5: 1200}
+    store_files = []
+    for day, price in seen.items():
+        row = offer(day, price_ore=price, observed_at=f"{day}")
+        name = f"offers/{row.pop('date')}/a.jsonl"
+        path = tmp_path / "part/v1" / name
+        path.parent.mkdir(parents=True)
+        path.write_text(json.dumps(row) + "\n", encoding="utf-8")
+        store_files.append({"date": path.parent.name, "store_id": "a", "path": name})
+    index = {"api_version": 1, "stores": STORES, "files": store_files}
+    (tmp_path / "part/v1/index.json").write_text(json.dumps(index), encoding="utf-8")
+    for command in (["init", "-q"], ["add", "."], ["-c", "user.name=a", "-c", "user.email=a@example.com", "commit", "-qm", "x"]):
+        subprocess.run(["git", "-C", tmp_path, *command], check=True)
+
+    for address in (f"file://{tmp_path}/part", f"git:{tmp_path}:part"):
+        stores, offers = OffersClient(address).fetch()
+        assert len(offers) == 3
+        files, _ = build(stores, offers)
+        page = files[f"products/{EAN}.json"]
+        assert [(p["from"][-2:], p["to"][-2:], p["price_ore"]) for p in page["history"]["shops"][0]["periods"]] == [
+            ("01", "02", 1000), ("03", "03", 1200), ("05", "06", 1200),
+        ]
+        assert [(p["from"][-2:], p["to"][-2:], p["lowest_ore"]) for p in page["history"]["lowest"]] == [
+            ("01", "02", 1000), ("03", "03", 1200), ("05", "06", 1200),
+        ]
+        assert page["offers"][0]["observed_on"] == "2026-09-06"
+        assert files["meta.json"]["latest_day"] == "2026-09-06"

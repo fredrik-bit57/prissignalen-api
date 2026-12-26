@@ -9,9 +9,10 @@ from pathlib import Path
 from processor import prices
 from processor.described import rows_for
 from processor.matching import match
+from processor.periods import by_day, last_day, periods
 from processor.tags import public_tags, tags_for
 
-API_VERSION = 1
+API_VERSION = 2
 
 
 class BuildError(Exception):
@@ -20,8 +21,8 @@ class BuildError(Exception):
 
 def _common(rows: list[dict], field: str):
     """The value most shops agree on in the newest data."""
-    newest = max(row["date"] for row in rows)
-    values = [row[field] for row in rows if row["date"] == newest and row[field] is not None]
+    newest = max(last_day(row) for row in rows)
+    values = [row[field] for row in rows if last_day(row) == newest and row[field] is not None]
     return Counter(sorted(values)).most_common(1)[0][0] if values else None
 
 
@@ -35,13 +36,11 @@ def _offer_view(offer: dict) -> dict:
     }
     # Days saved before 2026-12-26 do not have these.
     view |= {key: offer.get(key) for key in ("deposit_ore", "max_per_customer")}
-    # Delivery is not part of any price. These two stay so that version 1 does not lose fields.
-    view |= {"total_ore": offer["price_ore"], "shipping_ore": None}
     if offer.get("unit_price_ore"):
         view["unit_price"] = {"ore": offer["unit_price_ore"], "per": offer["unit_price_per"]}
     else:
         view["unit_price"] = prices.unit_price(offer["price_ore"], offer["pack_amount"], offer["pack_unit"])
-    view["observed_on"] = offer["date"]
+    view["observed_on"] = last_day(offer)
     if "product_name" in offer:
         view["product_name"] = offer["product_name"]
     return view
@@ -57,16 +56,16 @@ def _all_stores(stores: list[dict], more: list[dict]) -> list[dict]:
     return [found[key] for key in sorted(found)]
 
 
-def _files(product: dict, rows: list[dict], latest_day: str) -> tuple[dict, dict, int | None]:
-    """The product's page, its history and its lowest price now."""
+def _page(product: dict, rows: list[dict], latest_day: str) -> tuple[dict, int | None]:
+    """The product's page with its history, and its lowest price now."""
     now = prices.current_offers(rows, latest_day)
     days = prices.history(rows)
     available = [o for o in now if o["in_stock"] is not False]
     lowest = available[0]["price_ore"] if available else None
 
     by_shop = defaultdict(list)
-    for row in sorted(rows, key=lambda o: o["date"]):
-        day = {"date": row["date"], "price_ore": row["price_ore"], "total_ore": row["price_ore"], "in_stock": row["in_stock"]}
+    for row in sorted(by_day(rows), key=lambda o: o["date"]):
+        day = {"date": row["date"], "price_ore": row["price_ore"], "in_stock": row["in_stock"]}
         if "product_name" in row:
             day["product_name"] = row["product_name"]
         by_shop[row["store_id"], row["branch_id"]].append(day)
@@ -74,16 +73,15 @@ def _files(product: dict, rows: list[dict], latest_day: str) -> tuple[dict, dict
         "lowest_ore": lowest,
         "verdict": prices.verdict(lowest, days, latest_day),
         "offers": [_offer_view(o) for o in now],
+        "history": {
+            "lowest": periods(days),
+            "shops": [
+                {"store_id": store, "branch_id": branch, "periods": periods(shop_days)}
+                for (store, branch), shop_days in sorted(by_shop.items(), key=lambda i: (i[0][0], i[0][1] or ""))
+            ],
+        },
     }
-    history = {
-        "id": product["id"],
-        "lowest": days,
-        "shops": [
-            {"store_id": store, "branch_id": branch, "days": shop_days}
-            for (store, branch), shop_days in sorted(by_shop.items(), key=lambda i: (i[0][0], i[0][1] or ""))
-        ],
-    }
-    return page, history, lowest
+    return page, lowest
 
 
 def build(stores: list[dict], offers: list[dict], described=None) -> tuple[dict[str, object], dict]:
@@ -99,7 +97,7 @@ def build(stores: list[dict], offers: list[dict], described=None) -> tuple[dict[
         raise BuildError("sample prices and real prices must not be mixed")
     sample = kinds.pop()
 
-    latest_day = max(offer["date"] for offer in [*offers, *more_offers])
+    latest_day = max(last_day(offer) for offer in [*offers, *more_offers])
     accepted, suspicious = prices.split_suspicious(offers)
     products, unmatched = match(accepted, sample=sample)
     if not products:
@@ -137,10 +135,10 @@ def build(stores: list[dict], offers: list[dict], described=None) -> tuple[dict[
     search = []
     for product, rows in found:
         product["tags"] = tags_for(product["name"], product["category"], {row["url"] for row in rows})
-        page, history, lowest = _files(product, rows, latest_day)
+        page, lowest = _page(product, rows, latest_day)
         files[f"products/{product['id']}.json"] = page
-        files[f"products/{product['id']}/history.json"] = history
-        search.append(product | {"lowest_ore": lowest})
+        # Every visitor loads the whole list, so it only has what is needed to search and to show the results.
+        search.append({key: value for key, value in product.items() if key not in ("category", "image_url")} | {"lowest_ore": lowest})
 
     files["search.json"] = {"products": search}
     files["meta.json"] = {
@@ -164,14 +162,15 @@ def build(stores: list[dict], offers: list[dict], described=None) -> tuple[dict[
 def publish(files: dict[str, object], root: Path) -> None:
     """Replace the published files only after all the new ones have been written."""
     root = Path(root)
-    new, old = root / "v1.new", root / "v1.old"
+    current = root / f"v{API_VERSION}"
+    new, old = current.with_suffix(".new"), current.with_suffix(".old")
     for leftover in (new, old):
         shutil.rmtree(leftover, ignore_errors=True)
     for name, content in files.items():
         path = new / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(content, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    if (root / "v1").exists():
-        (root / "v1").rename(old)
-    new.rename(root / "v1")
+    if current.exists():
+        current.rename(old)
+    new.rename(current)
     shutil.rmtree(old, ignore_errors=True)

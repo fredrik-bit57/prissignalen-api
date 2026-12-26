@@ -33,31 +33,38 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url || steps.second_try.outputs.page_url }}v1/meta.json
+      url: ${{ steps.deployment.outputs.page_url || steps.second_try.outputs.page_url }}v2/meta.json
     concurrency:
       group: pages
     steps:
       - uses: actions/checkout@v6
 
       # The collected offers are private, so reading them needs a token for that one repository.
-      - uses: actions/checkout@v6
-        with:
-          repository: fredrik-bit57/prissignalen-collection
-          ref: prices
-          path: offers
-          token: ${{ secrets.COLLECTION_TOKEN }}
-          persist-credentials: false
+      # They stay inside git, because a year of prices from large stores does not fit on the disk as files.
+      - name: Fetch the collected offers
+        env:
+          TOKEN: ${{ secrets.COLLECTION_TOKEN }}
+        run: |
+          git init --quiet --bare --initial-branch=prices offers
+          git -C offers fetch --quiet --depth=1 "https://x-access-token:$TOKEN@github.com/fredrik-bit57/prissignalen-collection" prices:prices
 
       # The report of prices to review stays out of the published files and the public log.
-      - run: python3 -m processor --out public build --offers-url "file://$GITHUB_WORKSPACE/offers" --described-url "file://$GITHUB_WORKSPACE/offers/described" --report "$RUNNER_TEMP/review.json"
+      - run: python3 -m processor --out public build --offers-url git:offers --described-url git:offers:described --report "$RUNNER_TEMP/review.json"
+
+      # Only until the site has moved to version 2: version 1, made by the code from before.
+      - uses: actions/checkout@v6
+        with:
+          ref: da9d2ff1ba25c49f0a5176a4f4a22b79016ec101
+          path: before
+      - run: |
+          mkdir files && git -C offers archive HEAD | tar -x -C files
+          cd before && python3 -m processor --out ../public build --offers-url "file://$GITHUB_WORKSPACE/files" --described-url "file://$GITHUB_WORKSPACE/files/described" --report "$RUNNER_TEMP/before.json"
 
       # Fingerprints and time stamps of the collected files, so that others can check them. They hold no prices.
       - name: Add the time stamps
         run: |
           mkdir -p public/stamps
-          if [ -d offers/stamps ]; then
-            cp offers/stamps/*.txt offers/stamps/*.ots public/stamps/ || true
-          fi
+          git -C offers archive HEAD stamps | tar -x -C public || true
           (cd public/stamps && find . -type f -name '20*' -printf '%f\n' | sort > /tmp/files && mv /tmp/files index.txt)
 
       - uses: actions/configure-pages@v5

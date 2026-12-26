@@ -30,14 +30,14 @@ def run_build(args) -> int:
     publish(files, args.out)
     args.report.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(
-        f"Published {len(files['search.json']['products'])} products from {len(offers)} offers. "
+        f"Published {len(files['search.json']['products'])} products from {len(stores)} stores. "
         f"To review: {len(report['unmatched'])} unmatched, {len(report['suspicious'])} suspicious prices."
     )
     return 0
 
 
 def serve(args) -> int:
-    print(f"Products API on http://127.0.0.1:{args.port}/v1/search.json")
+    print(f"Products API on http://127.0.0.1:{args.port}/v2/search.json")
     handler = partial(PublicFiles, directory=str(args.out))
     ThreadingHTTPServer(("127.0.0.1", args.port), handler).serve_forever()
     return 0

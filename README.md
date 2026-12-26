@@ -11,13 +11,17 @@ python -m processor build
 python -m processor serve
 ```
 
-The Products API is then at http://127.0.0.1:8002/v1/search.json. To read offers from somewhere else, add `--offers-url`.
+The Products API is then at http://127.0.0.1:8002/v2/search.json. To read offers from somewhere else, add `--offers-url`.
 
 Run the tests with `python -m pytest` (needs `pip install pytest`).
 
 ## Publishing
 
-`.github/workflows/publish.yml` runs every day and on every change to `main`. It reads the `prices` branch of the private collection repository and publishes to https://fredrik-bit57.github.io/prissignalen-api/v1/meta.json.
+`.github/workflows/publish.yml` runs every day and on every change to `main`. It reads the `prices` branch of the private collection repository and publishes to https://fredrik-bit57.github.io/prissignalen-api/v2/meta.json.
+
+## Many products
+
+Made to cope with a grocery store of 50,000 products and years of history. An offer that is the same day after day is kept once, with its first and last day (`processor/periods.py`), and the published history is written the same way. The collected prices are read straight from git, without unpacking them to files. GitHub Pages allows 1 GB: 40,000 products with a year of prices take about 85 MB, if 2 of 100 prices change each day
 
 - It needs a secret called `COLLECTION_TOKEN`: a fine-grained GitHub token that can only read the contents of `prissignalen-collection`. When the token expires, publishing stops until it is replaced.
 - GitHub turns off the daily run after 60 days without any change to this repository. It is turned on again under Actions.
