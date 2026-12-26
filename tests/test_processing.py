@@ -149,6 +149,8 @@ def test_products_get_predefined_tags_only():
     ("Väggfäste för TV", "elektronik", ["elektronik"]),
     ("Mjölkchoklad", "mat", ["mat"]),
     ("MJÖLK 3%", "mat", ["mat", "mjolk", "mejeri"]),
+    ("Apple MacBook Pro 14 M5 Pro Chip / 1TB SSD", "elektronik", ["elektronik", "dator"]),
+    ("Logitech G PRO X3 SUPERSTRIKE Trådlös Gaming-mus", "elektronik", ["elektronik", "spel", "datormus"]),
 ])
 def test_tags_from_the_name(name, category, expected):
     assert tags_for(name, category, set()) == expected

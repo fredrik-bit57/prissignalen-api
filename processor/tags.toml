@@ -105,7 +105,7 @@ category = "elektronik"
 [tv]
 name = "TV"
 category = "elektronik"
-words = ["tv"]
+words = ["tv", "oledb6e"]
 except = ["apple tv", "väggfäste", "tv bänk"]
 
 [usb]
@@ -116,7 +116,7 @@ words = ["usb", "raspberry pi 5 power supply"]
 [mobil]
 name = "Mobil"
 category = "elektronik"
-words = ["iphone", "mobiltelefon", "smartphone"]
+words = ["galaxy s26", "iphone", "mobiltelefon", "smartphone"]
 except = ["skal", "fodral", "skärmskydd"]
 
 [surfplatta]
@@ -133,18 +133,18 @@ words = ["dator", "laptop", "macbook", "chromebook", "enkortsdator"]
 [datordelar]
 name = "Datordelar"
 category = "elektronik"
-words = ["ryzen", "intel core", "processor", "grafikkort", "geforce", "radeon", "moderkort", "ssd", "ddr5"]
-except = ["dator", "laptop"]
+words = ["rtx", "ryzen", "intel core", "processor", "grafikkort", "geforce", "radeon", "moderkort", "ssd", "ddr5"]
+except = ["dator", "laptop", "macbook"]
 
 [tangentbord]
 name = "Tangentbord"
 category = "elektronik"
-words = ["tangentbord", "keyboard", "mx keys"]
+words = ["mx keypad", "tangentbord", "keyboard", "mx keys"]
 
 [horlurar]
 name = "Hörlurar"
 category = "elektronik"
-words = ["hörlurar", "headset", "airpods", "wh 1000xm5", "wh 1000xm6"]
+words = ["earbuds", "hörlurar", "headset", "airpods", "wh 1000xm5", "wh 1000xm6"]
 
 [smartklocka]
 name = "Smartklocka"
@@ -160,3 +160,34 @@ words = ["laddare", "nätadapter", "power supply"]
 name = "Dammsugare"
 category = "elektronik"
 words = ["dammsugare", "robotdammsugare", "roborock"]
+
+[spel]
+name = "Spel"
+category = "elektronik"
+words = ["playstation", "xbox", "nintendo", "steam deck", "meta quest", "gaming mus", "gaming headset"]
+
+[datormus]
+name = "Datormus"
+category = "elektronik"
+words = ["mus", "gaming mus", "mx anywhere", "superlight", "basilisk"]
+except = ["musmatta"]
+
+[lasplatta]
+name = "Läsplatta"
+category = "elektronik"
+words = ["läsplatta", "kobo", "kindle"]
+
+[natverk]
+name = "Nätverk"
+category = "elektronik"
+words = ["router", "accesspunkt", "tp link deco", "unifi"]
+
+[kamera]
+name = "Kamera"
+category = "elektronik"
+words = ["kamera", "webbkamera", "insta360", "gopro", "mx brio"]
+
+[belysning]
+name = "Belysning"
+category = "elektronik"
+words = ["philips hue", "lampa"]
