@@ -33,7 +33,7 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}v1/meta.json
+      url: ${{ steps.deployment.outputs.page_url || steps.second_try.outputs.page_url }}v1/meta.json
     concurrency:
       group: pages
     steps:
@@ -64,5 +64,12 @@ jobs:
       - uses: actions/upload-pages-artifact@v4
         with:
           path: public
+      # GitHub sometimes does not find the files that were uploaded a second ago, so a failure gets a second try.
       - id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - if: ${{ steps.deployment.outcome == 'failure' }}
+        run: sleep 60
+      - id: second_try
+        if: ${{ steps.deployment.outcome == 'failure' }}
         uses: actions/deploy-pages@v4
