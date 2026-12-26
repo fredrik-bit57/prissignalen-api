@@ -1,6 +1,6 @@
 # The predefined tags. Visitors see them in this order, and a tag without products is not shown.
 #   [id]                 small letters a-z, digits and hyphens; part of the tag's web address, so do not change it
-#   name = "..."         what visitors see
+#   name = "..."         what visitors see. The English name is in site/english.js in the prissignalen repository
 #   category = "..."     "mat" or "elektronik"; only products of that kind can get the tag
 #   words = ["..."]      whole words or phrases in the product's name that give the tag
 #   sections = ["..."]   parts of the product's address at a store that give the tag, such as Coop's "mjolk"
