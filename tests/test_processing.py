@@ -163,7 +163,7 @@ def test_the_tag_list_has_no_mistakes():
     for tag_id, tag in TAGS.items():
         assert re.fullmatch(r"[a-z0-9-]+", tag_id)
         assert tag["name"] and tag["category"] in ("mat", "elektronik")
-        assert set(tag) <= {"name", "category", "parent", "official", "words", "sections", "except"}
+        assert set(tag) <= {"name", "category", "parent", "suggested", "words", "sections", "except"}
         assert tag.get("parent", "mat") in TAGS
 
 

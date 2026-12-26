@@ -16,17 +16,17 @@ def _words(text: str) -> str:
     return f" {' '.join(''.join(c if c.isalnum() else ' ' for c in letters).split())} "
 
 
-def _official(tag_id: str) -> bool:
-    return TAGS.get(tag_id, {}).get("official", tag_id in TAGS)
+def _suggested(tag_id: str) -> bool:
+    return TAGS.get(tag_id, {}).get("suggested", tag_id in TAGS)
 
 
 def tags_for(name: str, category: str, urls: set[str], given: Iterable[str] = ()) -> list[str]:
     """The ids of the product's tags, in the order of tags.toml.
 
-    `given` is what stores say that the product is. The official categories among them, and what they are part of,
+    `given` is what stores say that the product is. The suggested categories among them, and what they are part of,
     take the place of our own guesses. A store can have categories of its own too, and those are not used.
     """
-    known = {tag_id for tag_id in given if _official(tag_id)}
+    known = {tag_id for tag_id in given if _suggested(tag_id)}
     for tag_id in list(known):
         while tag_id := TAGS[tag_id].get("parent"):
             known.add(tag_id)
@@ -40,7 +40,7 @@ def tags_for(name: str, category: str, urls: set[str], given: Iterable[str] = ()
             return True
         return any(_words(word) in title for word in tag.get("words", [])) or not sections.isdisjoint(tag.get("sections", []))
 
-    return [tag_id for tag_id, tag in TAGS.items() if tag_id in known or (not (known and _official(tag_id)) and fits(tag))]
+    return [tag_id for tag_id, tag in TAGS.items() if tag_id in known or (not (known and _suggested(tag_id)) and fits(tag))]
 
 
 def public_tags() -> list[dict]:

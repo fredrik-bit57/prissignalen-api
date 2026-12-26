@@ -1,12 +1,12 @@
 # The predefined tags. Visitors see them in this order, and a tag without products is not shown.
-# They are also the official categories of Öppen prislapp, site/oppen-prislapp/kategorier.json in the prissignalen
+# They are also the categories suggested to stores with Öppen prislapp, site/oppen-prislapp/kategorier.json in the prissignalen
 # repository, with the same ids and names. Change both together, and never remove or rename an id that is there.
-# When a store gives a product official categories, they are used, and nothing below is guessed for that product.
+# When a store gives a product suggested categories, they are used, and nothing below is guessed for that product.
 #   [id]                 small letters a-z, digits and hyphens; part of the tag's web address, so do not change it
 #   name = "..."         what visitors see. The English name is in site/english.js in the prissignalen repository
 #   category = "..."     "mat" or "elektronik"; only products of that kind can get the tag
 #   parent = "..."       a product with this tag gets the parent too, when a store has given the category
-#   official = false     only our own, and not in the standard
+#   suggested = false    only our own, and not suggested to stores
 #   words = ["..."]      whole words or phrases in the product's name that give the tag
 #   sections = ["..."]   parts of the product's address at a store that give the tag, such as Coop's "mjolk"
 #   except = ["..."]     words or phrases in the name that stop the tag
@@ -292,7 +292,7 @@ words = ["kabel", "usb c kabel", "hdmi kabel"]
 [usb]
 name = "USB"
 category = "elektronik"
-official = false
+suggested = false
 words = ["usb", "raspberry pi 5 power supply"]
 
 [belysning]
