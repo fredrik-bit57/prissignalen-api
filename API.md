@@ -17,8 +17,8 @@ When `sample` is true, all prices are made up, and anything that shows them must
 
 - `described`: true when the product is a description, such as "Mellanmjölk, 1,5 liter", and left out otherwise. Its `id` is made from the text. Each shop's price is then for the cheapest product that fits, and `product_name` in offers and history says which one it was that day.
 - `covered_by`: the `id` of a description that this exact product fits, and left out otherwise. The site leaves such products out of its lists.
-- `price_per`: `kg` or `l` when the product is sold by weight or volume, and left out otherwise. All its prices are then for one kilo or one litre. Its `id` ends with `--kg` or `--l`.
-- `tags`: ids of the product's tags, such as `["mat", "mjolk"]`. They are the official categories of [Öppen prislapp](https://prissignalen.se/oppen-prislapp/#kategorier) and a few of our own. They come from the store when it gives them, and are otherwise guessed from the name. Their names, and the order to show them in, are in `meta.json`. A tag there can be without products.
+- `price_per`: `kg`, `l` or `m` when the product is sold by weight, volume or length, and left out otherwise. All its prices are then for one kilo, litre or metre. Its `id` ends with `--kg`, `--l` or `--m`.
+- `tags`: ids of the product's tags, such as `["mat", "mjolk"]`. They are the official categories of [Öppen prislapp](https://prissignalen.se/oppen-prislapp/kategorier.html) and a few of our own. They come from the store when it gives them, and are otherwise guessed from the name. Their names, and the order to show them in, are in `meta.json`. A tag there can be without products.
 - `lowest_ore`: lowest `price_ore` among shops that do not say the product is out of stock, or null.
 - `verdict.level`: `lower`, `usual`, `higher` or `unknown`. Compares `lowest_ore` with `usual_ore`, the median lowest price over up to 90 earlier days. Within 5 percent is `usual`. Fewer than 14 earlier days gives `unknown`.
 - `offers`: cheapest first, out of stock last. Offers more than two days older than the newest data are left out.
@@ -32,8 +32,8 @@ When `sample` is true, all prices are made up, and anything that shows them must
 
 ## Offer
 
-- `price_ore`: the ordinary price for one, or for a kilo or litre when `price_per` says so. Delivery is never included.
-- `price_per`: `kg`, `l` or null, the same as for the product.
+- `price_ore`: the ordinary price for one, or for a kilo, litre or metre when `price_per` says so. Delivery is never included.
+- `price_per`: `kg`, `l`, `m` or null, the same as for the product.
 - `unit_price`: comparison price, `ore` per `kg`, `l` or `st`, or null.
 - `member_price_ore`, `multibuy_quantity`, `multibuy_total_ore`: conditional prices. They never affect the lowest price.
 - `deposit_ore`: deposit (pant) paid on top of the price, or null. It is not part of `price_ore`.
