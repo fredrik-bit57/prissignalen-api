@@ -28,13 +28,14 @@ When `sample` is true, all prices are made up, and anything that shows them must
 
 `history` in a product holds periods, not days. In a period, everything was the same every day from `from` through `to`. Days in no period have no price, because the product was not seen, or for `lowest` was out of stock everywhere.
 
-- `lowest`: the lowest price among shops that had the product in stock: `lowest_ore`, `store_id` and `branch_id`, and `product_name` for a description.
-- `shops`: for each `store_id` and `branch_id`, its `periods` with `price_ore` and `in_stock`, and `product_name` for a description.
+- `lowest`: the lowest price among shops that had the product in stock: `lowest_ore`, `store_id`, `branch_id` and `source`, and `product_name` for a description.
+- `shops`: for each `store_id` and `branch_id`, its `periods` with `price_ore`, `in_stock` and `source`, and `product_name` for a description.
 
 ## Offer
 
 - `price_ore`: the ordinary price for one, or for a kilo, litre or metre when `price_per` says so. Delivery is never included.
 - `price_per`: `kg`, `l`, `m` or null, the same as for the product.
+- `source`: where the price came from. `oppen-prislapp` means that the store publishes it itself through [Öppen prislapp](https://prissignalen.se/oppen-prislapp/), and `store-website` that we read it from the store's website. It is `sample` for made-up prices, and null when not known. It is given for each price in the history too, because a store can change over time.
 - `unit_price`: comparison price, `ore` per `kg`, `l` or `st`, or null.
 - `member_price_ore`, `multibuy_quantity`, `multibuy_total_ore`: conditional prices. They never affect the lowest price.
 - `deposit_ore`: deposit (pant) paid on top of the price, or null. It is not part of `price_ore`.

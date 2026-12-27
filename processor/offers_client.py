@@ -8,6 +8,10 @@ from processor.periods import Joiner
 
 SUPPORTED_VERSION = 1
 
+# Offers say where their price came from since this day. Until then no store had joined Öppen prislapp,
+# so every real price saved without it was read from a store's website.
+LAST_DAY_WITHOUT_SOURCE = "2026-12-27"
+
 
 class OffersApiError(Exception):
     pass
@@ -45,7 +49,10 @@ class OffersClient:
         joiner = Joiner()
         for file in sorted(index["files"], key=lambda file: file["date"]):
             for line in self._get(file["path"]).splitlines():
-                joiner.add(json.loads(line), file["date"])
+                offer = json.loads(line)
+                if "source" not in offer:
+                    offer["source"] = "store-website" if file["date"] <= LAST_DAY_WITHOUT_SOURCE else None
+                joiner.add(offer, file["date"])
         return index["stores"], joiner.offers
 
     def descriptions(self) -> list[dict]:

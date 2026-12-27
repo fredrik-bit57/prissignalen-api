@@ -77,7 +77,7 @@ def history(offers: list[dict]) -> list[dict]:
             if best is None or offer["price_ore"] < best["price_ore"]:
                 days[day] = offer
     return [
-        {"date": day, "lowest_ore": o["price_ore"], "store_id": o["store_id"], "branch_id": o["branch_id"]}
+        {"date": day, "lowest_ore": o["price_ore"], "store_id": o["store_id"], "branch_id": o["branch_id"], "source": o["source"]}
         | ({"product_name": o["product_name"]} if "product_name" in o else {})
         for day, o in sorted(days.items())
     ]

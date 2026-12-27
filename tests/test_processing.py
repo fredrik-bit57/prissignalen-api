@@ -21,7 +21,7 @@ def offer(day=0, **changes):
         store_id="a", branch_id=None, sku="1", ean=EAN, name="Sak", brand=None, category="mat",
         url="https://example.com/1", image_url=None, price_ore=1000, shipping_ore=0, in_stock=True,
         member_price_ore=None, multibuy_quantity=None, multibuy_total_ore=None,
-        pack_amount=None, pack_unit=None, date=(START + timedelta(days=day)).isoformat(),
+        pack_amount=None, pack_unit=None, source="store-website", date=(START + timedelta(days=day)).isoformat(),
     )
     return fields | changes
 
@@ -60,6 +60,36 @@ def test_neither_delivery_nor_out_of_stock_counts():
     files, _ = build(STORES, rows)
     assert files[f"products/{EAN}.json"]["lowest_ore"] == 1000
     assert files[f"products/{EAN}.json"]["history"]["lowest"][0]["store_id"] == "a"
+
+
+def test_where_each_price_came_from_is_published_also_in_the_history():
+    rows = [offer(0), offer(1), offer(2, source="oppen-prislapp")]
+    files, _ = build(STORES, rows)
+    page = files[f"products/{EAN}.json"]
+    assert page["offers"][0]["source"] == "oppen-prislapp"
+    for periods in (page["history"]["shops"][0]["periods"], page["history"]["lowest"]):
+        assert [(p["from"][-2:], p["to"][-2:], p["source"]) for p in periods] == [
+            ("01", "02", "store-website"), ("03", "03", "oppen-prislapp"),
+        ]
+
+
+def test_prices_saved_before_the_source_was_recorded(tmp_path):
+    days = {"2026-12-27": {}, "2026-12-28": {"source": "store-website"}, "2026-12-29": {}}
+    for day, extra in days.items():
+        path = tmp_path / "v1" / "offers" / day / "a.jsonl"
+        path.parent.mkdir(parents=True)
+        row = offer(observed_at=day) | extra
+        del row["date"]
+        if "source" not in extra:
+            del row["source"]
+        path.write_text(json.dumps(row), encoding="utf-8")
+    files = [{"date": day, "path": f"offers/{day}/a.jsonl"} for day in days]
+    (tmp_path / "v1" / "index.json").write_text(json.dumps({"api_version": 1, "stores": [], "files": files}))
+    _, offers = OffersClient(tmp_path.as_uri()).fetch()
+    # A later price without one is not guessed at.
+    assert [(o["date"], o["until"], o["source"]) for o in offers] == [
+        ("2026-12-27", "2026-12-28", "store-website"), ("2026-12-29", "2026-12-29", None),
+    ]
 
 
 def test_typo_is_set_aside_but_a_lasting_change_is_accepted():

@@ -36,7 +36,7 @@ def _offer_view(offer: dict) -> dict:
     view = {
         key: offer[key]
         for key in (
-            "store_id", "branch_id", "url", "price_ore",
+            "store_id", "branch_id", "source", "url", "price_ore",
             "in_stock", "member_price_ore", "multibuy_quantity", "multibuy_total_ore",
         )
     }
@@ -87,7 +87,7 @@ def _page(product: dict, rows: list[dict], latest_day: str) -> tuple[dict, int |
 
     by_shop = defaultdict(list)
     for row in sorted(by_day(rows), key=lambda o: o["date"]):
-        day = {"date": row["date"], "price_ore": row["price_ore"], "in_stock": row["in_stock"]}
+        day = {"date": row["date"], "price_ore": row["price_ore"], "in_stock": row["in_stock"], "source": row["source"]}
         if "product_name" in row:
             day["product_name"] = row["product_name"]
         by_shop[row["store_id"], row["branch_id"]].append(day)
