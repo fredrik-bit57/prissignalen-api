@@ -159,12 +159,19 @@ def test_tags_from_the_name(name, category, expected):
     assert tags_for(name, category, set()) == expected
 
 
+# The same as in collector/offer.py, in prissignalen-collection.
+CATEGORIES = ("elektronik", "mat", "klader", "hem", "bygg", "skonhet", "leksaker", "djur", "fritid")
+
+
 def test_the_tag_list_has_no_mistakes():
     for tag_id, tag in TAGS.items():
         assert re.fullmatch(r"[a-z0-9-]+", tag_id)
-        assert tag["name"] and tag["category"] in ("mat", "elektronik")
+        assert tag["name"] and tag["category"] in CATEGORIES
         assert set(tag) <= {"name", "category", "parent", "suggested", "words", "sections", "except"}
         assert tag.get("parent", "mat") in TAGS
+    # Every kind of product has a tag that all of it gets, so nothing is left out of the categories.
+    for category in CATEGORIES:
+        assert tags_for("Sak", category, set())
 
 
 DESCRIBED = {"id": "mjolk-1-liter", "text": "mjölk, 1 liter", "category": "mat", "products": [
@@ -202,6 +209,18 @@ def test_descriptions_leave_exact_products_as_they_were():
     marked = alone[f"products/{EAN}.json"] | {"covered_by": "mjolk-1-liter"}
     assert both[f"products/{EAN}.json"] == marked
     assert "described" not in alone["search.json"]["products"][0]
+
+
+def test_food_read_for_descriptions_is_exact_products_too():
+    other = "2900000000025"
+    files, _ = build(STORES, [offer()], described(
+        offer(price_ore=1), offer(sku="9", ean=other, pack_amount=500, pack_unit="g"),
+    ))
+    listed = {p["id"]: p for p in files["search.json"]["products"]}
+    assert listed[other]["pack"] == {"amount": 500, "unit": "g"}
+    assert "covered_by" not in listed[other] and "pack" not in listed[EAN]
+    # The store's own list goes first when a product is in both.
+    assert listed[EAN]["lowest_ore"] == 1000
 
 
 def test_a_description_without_prices_is_not_shown():

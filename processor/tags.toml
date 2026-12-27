@@ -4,8 +4,8 @@
 # When a store gives a product suggested categories, they are used, and nothing below is guessed for that product.
 #   [id]                 small letters a-z, digits and hyphens; part of the tag's web address, so do not change it
 #   name = "..."         what visitors see. The English name is in site/english.js in the prissignalen repository
-#   category = "..."     "mat" or "elektronik"; only products of that kind can get the tag
-#   parent = "..."       a product with this tag gets the parent too, when a store has given the category
+#   category = "..."     the kind of product, as in the Offers API, such as "mat"; only products of that kind can get the tag
+#   parent = "..."       the wider category it is shown under. A product gets the parent too, when a store has given the category
 #   suggested = false    only our own, and not suggested to stores
 #   words = ["..."]      whole words or phrases in the product's name that give the tag
 #   sections = ["..."]   parts of the product's address at a store that give the tag, such as Coop's "mjolk"
@@ -23,7 +23,7 @@ name = "Mejeri"
 category = "mat"
 parent = "mat"
 words = ["mjölk", "mellanmjölk", "lättmjölk", "standardmjölk", "minimjölk", "filmjölk", "yoghurt", "grädde", "vispgrädde", "matlagningsgrädde", "gräddfil", "crème fraiche", "kvarg", "smör", "ost"]
-sections = ["mjolk", "smor-margarin", "ost"]
+sections = ["mjolk", "smor-margarin", "ost", "yoghurt-fil"]
 
 [mjolk]
 name = "Mjölk"
@@ -37,7 +37,7 @@ name = "Yoghurt och fil"
 category = "mat"
 parent = "mejeri"
 words = ["yoghurt", "filmjölk", "fil"]
-sections = ["yoghurt", "fil"]
+sections = ["yoghurt-fil"]
 
 [ost]
 name = "Ost"
@@ -65,7 +65,7 @@ name = "Kött och chark"
 category = "mat"
 parent = "mat"
 words = ["köttfärs", "nötfärs", "blandfärs", "kycklingfilé", "kycklingbröstfilé", "falukorv", "korv", "bacon", "skinka", "julskinka"]
-sections = ["kott-fagel-chark"]
+sections = ["kott-fagel-chark", "fagel"]
 
 [fisk]
 name = "Fisk"
@@ -78,7 +78,7 @@ name = "Frukt och grönt"
 category = "mat"
 parent = "mat"
 words = ["äpple", "äpplen", "bananer", "tomater", "potatis", "gurka", "morötter", "paprika"]
-except = ["krossade tomater"]
+except = ["krossade", "finkrossade", "passerade", "passerad", "soltorkade", "skalade", "tärnade", "hela", "gröt", "havregrynsgröt"]
 sections = ["frukt-gronsaker"]
 
 [brod]
@@ -86,6 +86,7 @@ name = "Bröd"
 category = "mat"
 parent = "mat"
 words = ["bröd", "knäckebröd", "rostbröd", "tunnbröd"]
+sections = ["brod-bageri"]
 
 [pasta]
 name = "Pasta"
@@ -159,8 +160,7 @@ words = ["te", "tepåsar"]
 
 [hygien]
 name = "Hygien och skönhet"
-category = "mat"
-words = []
+category = "skonhet"
 
 [stad]
 name = "Städ och tvätt"
@@ -169,8 +169,7 @@ words = []
 
 [djur]
 name = "Djurmat och djurtillbehör"
-category = "mat"
-words = []
+category = "djur"
 
 [elektronik]
 name = "Elektronik"
@@ -199,7 +198,7 @@ words = ["högtalare", "soundbar"]
 name = "Mobil"
 category = "elektronik"
 parent = "elektronik"
-words = ["galaxy s26", "iphone", "mobiltelefon", "smartphone"]
+words = ["galaxy s26", "iphone", "mobiltelefon", "smartphone", "nothing phone", "galaxy z", "google pixel", "galaxy s25", "galaxy a57"]
 except = ["skal", "fodral", "skärmskydd"]
 
 [smartklocka]
@@ -232,7 +231,7 @@ name = "Datordelar"
 category = "elektronik"
 parent = "elektronik"
 words = ["rtx", "ryzen", "intel core", "processor", "grafikkort", "geforce", "radeon", "moderkort", "ssd", "ddr5"]
-except = ["dator", "laptop", "macbook"]
+except = ["dator", "laptop", "macbook", "playstation", "xbox", "spelkonsol"]
 
 [bildskarm]
 name = "Bildskärm"
@@ -250,7 +249,7 @@ words = ["mx keypad", "tangentbord", "keyboard", "mx keys"]
 name = "Datormus"
 category = "elektronik"
 parent = "elektronik"
-words = ["mus", "gaming mus", "mx anywhere", "superlight", "basilisk"]
+words = ["mus", "gaming mus", "mx anywhere", "superlight", "basilisk", "datormus", "mx master"]
 except = ["musmatta"]
 
 [skrivare]
@@ -275,7 +274,7 @@ words = ["kamera", "webbkamera", "insta360", "gopro", "mx brio"]
 name = "Spel"
 category = "elektronik"
 parent = "elektronik"
-words = ["playstation", "xbox", "nintendo", "steam deck", "meta quest", "gaming mus", "gaming headset"]
+words = ["playstation", "xbox", "nintendo", "steam deck", "meta quest", "gaming mus", "gaming headset", "dualsense"]
 
 [laddare]
 name = "Laddare"
@@ -292,6 +291,7 @@ words = ["kabel", "usb c kabel", "hdmi kabel"]
 [usb]
 name = "USB"
 category = "elektronik"
+parent = "elektronik"
 suggested = false
 words = ["usb", "raspberry pi 5 power supply"]
 
@@ -299,7 +299,7 @@ words = ["usb", "raspberry pi 5 power supply"]
 name = "Belysning"
 category = "elektronik"
 parent = "elektronik"
-words = ["philips hue", "lampa"]
+words = ["philips hue", "lampa", "bordslampa", "taklampa", "golvlampa", "vägglampa", "ljusslinga", "ledlampa"]
 
 [vitvaror]
 name = "Vitvaror"
@@ -311,10 +311,237 @@ words = ["tvättmaskin", "torktumlare", "diskmaskin", "kylskåp", "frys", "spis"
 name = "Köksapparater"
 category = "elektronik"
 parent = "elektronik"
-words = ["airfryer", "kaffebryggare", "vattenkokare", "mikrovågsugn", "brödrost"]
+words = ["airfryer", "kaffebryggare", "vattenkokare", "mikrovågsugn", "brödrost", "köksmaskin", "kaffekvarn", "espressomaskin", "matberedare", "stavmixer", "elvisp", "blender", "våffeljärn"]
 
 [dammsugare]
 name = "Dammsugare"
 category = "elektronik"
 parent = "elektronik"
 words = ["dammsugare", "robotdammsugare", "roborock"]
+
+# The ones below are only our own so far, because the list for stores never takes a code back.
+
+[hudvard]
+name = "Hudvård"
+category = "skonhet"
+parent = "hygien"
+suggested = false
+words = ["cream", "kräm", "serum", "toner", "lotion", "ansiktskräm", "cleanser", "cleansing", "moisturizer", "moisturiser", "hudkräm", "balm", "mask", "ansiktsmask"]
+sections = ["hudvard", "ansiktsvard", "kroppsvard"]
+except = ["shampoo", "schampo", "conditioner", "balsam", "hair", "mascara", "foundation"]
+
+[harvard]
+name = "Hårvård"
+category = "skonhet"
+parent = "hygien"
+suggested = false
+words = ["shampoo", "schampo", "conditioner", "balsam", "hair", "hårinpackning", "hårspray", "hårolja", "ghd", "torrschampo", "bain", "kérastase", "olaplex", "root retoucher"]
+sections = ["harvard"]
+
+[smink]
+name = "Smink"
+category = "skonhet"
+parent = "hygien"
+suggested = false
+words = ["mascara", "foundation", "concealer", "lipstick", "läppstift", "blush", "eyeliner", "lipgloss", "lip", "brow", "makeup", "palette", "bronzer"]
+sections = ["smink"]
+
+[apotek]
+name = "Apotek och hälsa"
+category = "skonhet"
+parent = "hygien"
+suggested = false
+words = ["alvedon", "ipren", "iprensa", "treo", "otrivin", "nezeril", "nicorette", "magnesium", "omega 3", "resorb", "multivitamin", "d vitamin", "vitamin d", "plåster", "tablett", "kapslar", "kosttillskott"]
+
+[klader]
+name = "Kläder"
+category = "klader"
+suggested = false
+
+[jackor]
+name = "Jackor"
+category = "klader"
+parent = "klader"
+suggested = false
+words = ["jacka", "jacket", "parka", "coat", "regnjacka", "dunjacka", "vinterjacka", "skaljacka", "vest", "väst", "anorak"]
+
+[trojor]
+name = "Tröjor och skjortor"
+category = "klader"
+parent = "klader"
+suggested = false
+words = ["tröja", "t shirt", "tee", "shirt", "skjorta", "blus", "topp", "top", "tank", "polo", "hoodie", "hood", "huvtröja", "sweatshirt", "sweater", "cardigan", "kofta", "fleece", "crew", "linne"]
+except = ["sports bra", "jacket", "sock", "fleece shorts", "fleece pant", "fleece pants"]
+
+[byxor]
+name = "Byxor och shorts"
+category = "klader"
+parent = "klader"
+suggested = false
+words = ["byxor", "byxa", "jeans", "trousers", "pant", "pants", "sweatpants", "shorts", "short", "tights", "träningstights", "leggings", "sweatshorts", "jogger", "joggers", "chino", "chinos"]
+except = ["short sleeve"]
+
+[klanningar]
+name = "Klänningar och kjolar"
+category = "klader"
+parent = "klader"
+suggested = false
+words = ["klänning", "maxiklänning", "miniklänning", "dress", "kjol", "skirt", "jeansklänning"]
+
+[underklader]
+name = "Underkläder och strumpor"
+category = "klader"
+parent = "klader"
+suggested = false
+words = ["boxer", "boxers", "kalsonger", "trosa", "trosor", "thong", "briefs", "brief", "bh", "bygel bh", "bra", "strumpor", "strumpbyxor", "sock", "socks", "pyjamas", "pyjama", "longs", "long johns", "underställ"]
+
+[mossor]
+name = "Mössor och kepsar"
+category = "klader"
+parent = "klader"
+suggested = false
+words = ["mössa", "keps", "hatt", "beanie", "cap", "hat", "headband", "pannband"]
+
+[skor]
+name = "Skor"
+category = "klader"
+parent = "klader"
+suggested = false
+words = ["skor", "sko", "shoe", "shoes", "sneaker", "sneakers", "boot", "boots", "kängor", "känga", "sandaler", "stövlar"]
+
+[hem]
+name = "Hem och kök"
+category = "hem"
+suggested = false
+
+[matlagning]
+name = "Matlagning och bakning"
+category = "hem"
+parent = "hem"
+suggested = false
+words = ["stekpanna", "kastrull", "gryta", "minigryta", "buffégryta", "traktörpanna", "kockkniv", "kniv", "skärbräda", "pepparkvarn", "ugnsform", "bakform", "knivset", "knivblock", "wokspade", "degskål"]
+sections = ["matlagning", "bestick-och-koksredskap"]
+
+[porslin]
+name = "Porslin, glas och bestick"
+category = "hem"
+parent = "hem"
+suggested = false
+words = ["tallrik", "mugg", "skål", "vinglas", "glas", "vattenglas", "bestickset", "karaff", "termos", "termosflaska", "termosmugg", "fat", "assiett", "dryckesmugg", "såskanna"]
+sections = ["servis", "glas"]
+except = ["ljusstake", "bordslampa", "taklampa"]
+
+[mobler]
+name = "Möbler"
+category = "hem"
+parent = "hem"
+suggested = false
+words = ["bokhylla", "bokhyllekombination", "hylla", "soffa", "bäddsoffa", "fåtölj", "stol", "kontorsstol", "skrivbord", "soffbord", "sängbord", "säng", "sängstomme", "byrå", "bord", "garderob", "tv bänk", "kommod", "matbord", "sidobord", "garderobskombination", "sitssoffa", "tv möbel", "dagbädd", "fåtöljer", "stolar", "pall"]
+sections = ["mobler", "bokhyllor"]
+
+[hemtextil]
+name = "Hemtextil och mattor"
+category = "hem"
+parent = "hem"
+suggested = false
+words = ["matta", "kuddfodral", "påslakan", "påslakanset", "lakan", "täcke", "kudde", "gardin", "gardiner", "gardinlängd", "handduk", "badlakan", "kökshandduk", "pläd", "bordsduk"]
+sections = ["textil", "lugg--och-ryamattor", "ullmattor", "tuftade-mattor"]
+
+[forvaring]
+name = "Förvaring"
+category = "hem"
+parent = "hem"
+suggested = false
+words = ["förvaringslåda", "förvaringskorg", "låda", "korg", "tvättkorg", "tidskriftssamlare", "förvaringsbox"]
+except = ["dagbädd", "säng", "byrå"]
+
+[inredning]
+name = "Ljus och inredning"
+category = "hem"
+parent = "hem"
+suggested = false
+words = ["doftljus", "ljusstake", "ljuslykta", "vas", "kruka", "krukväxt", "blomkruka", "konstgjort", "spegel", "tavelram"]
+
+[bygg]
+name = "Bygg och trädgård"
+category = "bygg"
+suggested = false
+
+[verktyg]
+name = "Verktyg"
+category = "bygg"
+parent = "bygg"
+suggested = false
+words = ["skruvdragare", "borr", "borrset", "hammare", "tång", "sågblad", "såg", "cirkelsåg", "sticksåg", "motorsåg", "kapsåg", "borrmaskin", "borrhammare", "verktygslåda", "skruvmejsel", "slipmaskin", "yxa", "borrmall", "kombiborr", "handsåg", "kakelskärare", "multiverktyg", "stämjärn"]
+
+[farg]
+name = "Färg och tapet"
+category = "bygg"
+parent = "bygg"
+suggested = false
+words = ["färg", "väggfärg", "fasadfärg", "takfärg", "snickerifärg", "pensel", "roller", "tapet", "grundfärg", "träolja", "lasyr", "elementfärg", "sprayfärg", "träfärg"]
+sections = ["inomhusfarg", "maleriverktyg"]
+
+[golv]
+name = "Golv och kakel"
+category = "bygg"
+parent = "bygg"
+suggested = false
+words = ["laminatgolv", "parkettgolv", "vinylgolv", "klinker", "kakel", "golvlist", "mosaik"]
+
+[tradgard]
+name = "Trädgård"
+category = "bygg"
+parent = "bygg"
+suggested = false
+words = ["gräsklippare", "robotgräsklippare", "vattenslang", "slangvagn", "trädgårdsslang", "jord", "planteringsjord", "såjord", "krukväxtjord", "gödsel", "gräsfrö", "frö", "häcksax", "spade", "snöskyffel", "snöslunga", "kratta", "gardena", "kompost", "sekatör"]
+
+[leksaker]
+name = "Leksaker och spel"
+category = "leksaker"
+suggested = false
+
+[lego]
+name = "Lego"
+category = "leksaker"
+parent = "leksaker"
+suggested = false
+words = ["lego"]
+
+[sallskapsspel]
+name = "Sällskapsspel"
+category = "leksaker"
+parent = "leksaker"
+suggested = false
+words = ["sällskapsspel", "brädspel", "kortspel"]
+sections = ["bradspel", "kortspel", "barnspel"]
+
+[gosedjur]
+name = "Gosedjur"
+category = "leksaker"
+parent = "leksaker"
+suggested = false
+words = ["gosedjur", "mjukisdjur"]
+sections = ["gosedjur"]
+
+[hund]
+name = "Hund"
+category = "djur"
+parent = "djur"
+suggested = false
+words = ["hund", "hundfoder", "hundgodis", "hundtugg", "hundleksak", "dog", "puppy", "valp", "valpfoder", "hundhalsband", "hundar", "hundkoppel"]
+sections = ["hundfoder", "hundtillbehor"]
+except = ["katt", "kitten"]
+
+[katt]
+name = "Katt"
+category = "djur"
+parent = "djur"
+suggested = false
+words = ["katt", "kattmat", "kattgodis", "kattsand", "cat", "kitten", "kattleksak", "katthalsband", "katter"]
+sections = ["kattmat", "kattillbehor"]
+
+[fritid]
+name = "Sport och friluftsliv"
+category = "fritid"
+suggested = false

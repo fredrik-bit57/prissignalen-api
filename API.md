@@ -5,7 +5,7 @@ Read by the website, and meant to be open to anyone. All files are JSON. All mon
 | Address | Answers |
 | --- | --- |
 | `/v2/meta.json` | When the data was made, its newest day, the stores, every tag, and `sample` |
-| `/v2/search.json` | Every product, with `id`, `name`, `brand`, `tags` and `lowest_ore`, and `described`, `covered_by` and `price_per` when they apply |
+| `/v2/search.json` | Every product, with `id`, `name`, `brand`, `tags` and `lowest_ore`, and `described`, `covered_by`, `pack` and `price_per` when they apply |
 | `/v2/products/{id}.json` | One product, today's offers, whether the price is unusual, and its price history |
 | `/stamps/index.txt` | Names of the files that show the collected prices are unchanged: a list of fingerprints for each day, and its [OpenTimestamps](https://opentimestamps.org) stamp (`.ots`) |
 
@@ -17,8 +17,9 @@ When `sample` is true, all prices are made up, and anything that shows them must
 
 - `described`: true when the product is a description, such as "Mellanmjölk, 1,5 liter", and left out otherwise. Its `id` is made from the text. Each shop's price is then for the cheapest product that fits, and `product_name` in offers and history says which one it was that day.
 - `covered_by`: the `id` of a description that this exact product fits, and left out otherwise. The site leaves such products out of its lists.
+- `pack`: the size, as `amount` and `unit` (`g`, `ml` or `st`), and left out when it is not known. Many foods have the same name, so the site shows the brand and size beside it.
 - `price_per`: `kg`, `l` or `m` when the product is sold by weight, volume or length, and left out otherwise. All its prices are then for one kilo, litre or metre. Its `id` ends with `--kg`, `--l` or `--m`.
-- `tags`: ids of the product's tags, such as `["mat", "mjolk"]`. They are the categories suggested to stores with [Öppen prislapp](https://prissignalen.se/oppen-prislapp/kategorier.html) and a few of our own. They come from the store when it gives them, and are otherwise guessed from the name. Their names, and the order to show them in, are in `meta.json`. A tag there can be without products.
+- `tags`: ids of the product's tags, such as `["mat", "mjolk"]`. They are the categories suggested to stores with [Öppen prislapp](https://prissignalen.se/oppen-prislapp/kategorier.html) and a few of our own. They come from the store when it gives them, and are otherwise guessed from the name. Their names, the order to show them in, and the wider tag (`parent`) of those that have one, are in `meta.json`. A tag there can be without products.
 - `lowest_ore`: lowest `price_ore` among shops that do not say the product is out of stock, or null.
 - `verdict.level`: `lower`, `usual`, `higher` or `unknown`. Compares `lowest_ore` with `usual_ore`, the median lowest price over up to 90 earlier days. Within 5 percent is `usual`. Fewer than 14 earlier days gives `unknown`.
 - `offers`: cheapest first, out of stock last. Offers more than two days older than the newest data are left out.

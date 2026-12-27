@@ -52,6 +52,22 @@ def _offer_view(offer: dict) -> dict:
     return view
 
 
+def _with_the_food(offers: list[dict], more: list[dict]) -> list[dict]:
+    """Food read for the descriptions is exact products too. One that is also on a store's own list is not counted twice."""
+    listed = {(offer["store_id"], offer["sku"]) for offer in offers}
+    return offers + [offer for offer in more if (offer["store_id"], offer["sku"]) not in listed]
+
+
+def _pack(rows: list[dict]) -> dict | None:
+    """The size that most shops give in the newest data."""
+    newest = max(last_day(row) for row in rows)
+    sizes = Counter((row["pack_amount"], row["pack_unit"]) for row in rows if last_day(row) == newest and row["pack_unit"])
+    if not sizes:
+        return None
+    amount, unit = min(sizes, key=lambda size: (-sizes[size], size))
+    return {"amount": amount, "unit": unit}
+
+
 def _all_stores(stores: list[dict], more: list[dict]) -> list[dict]:
     """Every store once, with every branch it has in either list."""
     found = {store["id"]: store | {"branches": list(store["branches"])} for store in stores}
@@ -104,13 +120,13 @@ def build(stores: list[dict], offers: list[dict], described=None) -> tuple[dict[
     sample = kinds.pop()
 
     latest_day = max(last_day(offer) for offer in [*offers, *more_offers])
-    accepted, suspicious = prices.split_suspicious(offers)
+    accepted, suspicious = prices.split_suspicious(_with_the_food(offers, more_offers))
     products, unmatched = match(accepted, sample=sample)
     if not products:
         raise BuildError("no offer could be matched to a product")
 
     found = []
-    more_accepted, more_suspicious = prices.split_suspicious(more_offers)
+    more_accepted, _ = prices.split_suspicious(more_offers)
     for description in descriptions:
         rows = rows_for(description, more_accepted)
         # Nothing is shown until a store has had a price for it.
@@ -131,6 +147,8 @@ def build(stores: list[dict], offers: list[dict], described=None) -> tuple[dict[
         product = {"id": product_id} | {
             field: _common(rows, field) for field in ("name", "brand", "category", "image_url")
         }
+        if pack := _pack(rows):
+            product["pack"] = pack
         # Matching keeps goods sold by weight apart from the same goods in packs, so this is the same in every row.
         if per := rows[0].get("price_per"):
             product["price_per"] = per
@@ -162,7 +180,7 @@ def build(stores: list[dict], offers: list[dict], described=None) -> tuple[dict[
         "unmatched": unmatched,
         "suspicious": [
             {key: o[key] for key in ("date", "store_id", "branch_id", "sku", "name", "price_ore", "url")}
-            for o in [*suspicious, *more_suspicious]
+            for o in suspicious
         ],
     }
     return files, report

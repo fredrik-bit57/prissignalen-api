@@ -44,4 +44,7 @@ def tags_for(name: str, category: str, urls: set[str], given: Iterable[str] = ()
 
 
 def public_tags() -> list[dict]:
-    return [{"id": tag_id, "name": tag["name"]} for tag_id, tag in TAGS.items()]
+    return [
+        {"id": tag_id, "name": tag["name"]} | ({"parent": tag["parent"]} if "parent" in tag else {})
+        for tag_id, tag in TAGS.items()
+    ]
