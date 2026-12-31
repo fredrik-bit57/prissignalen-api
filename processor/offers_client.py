@@ -12,6 +12,10 @@ SUPPORTED_VERSION = 1
 # so every real price saved without it was read from a store's website.
 LAST_DAY_WITHOUT_SOURCE = "2026-12-27"
 
+# Taken out of everything public on 2026-12-31: their stated terms forbid copying, or ask more of automated
+# visitors than we do. The collection keeps the days it had saved, so they must be left out here.
+REMOVED_STORES = frozenset({"coop", "ikea", "byggmax", "sportamore"})
+
 
 class OffersApiError(Exception):
     pass
@@ -48,12 +52,14 @@ class OffersClient:
             raise OffersApiError(f"Offers API version {index['api_version']} is not supported")
         joiner = Joiner()
         for file in sorted(index["files"], key=lambda file: file["date"]):
+            if file.get("store_id") in REMOVED_STORES:
+                continue
             for line in self._get(file["path"]).splitlines():
                 offer = json.loads(line)
                 if "source" not in offer:
                     offer["source"] = "store-website" if file["date"] <= LAST_DAY_WITHOUT_SOURCE else None
                 joiner.add(offer, file["date"])
-        return index["stores"], joiner.offers
+        return [store for store in index["stores"] if store["id"] not in REMOVED_STORES], joiner.offers
 
     def descriptions(self) -> list[dict]:
         """What visitors can look up by description, and which products fit."""

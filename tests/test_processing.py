@@ -335,3 +335,14 @@ def test_a_category_from_the_store_goes_before_our_guess():
     assert tags_for("Mjölk", "mat", set(), ["egen-kategori", "usb"]) == tags_for("Mjölk", "mat", set())
     files, _ = build(STORES, [offer(store_id="a", name="WH-1", store_categories=["mjolk"]), offer(store_id="b")])
     assert files["search.json"]["products"][0]["tags"] == ["mat", "mejeri", "mjolk"]
+
+
+def test_a_removed_store_is_never_read(tmp_path):
+    stores = [{"id": store, "name": store, "sample": False, "branches": []} for store in ("butiken", "coop")]
+    files = [{"date": "2026-12-30", "store_id": "coop", "path": "offers/2026-12-30/coop.jsonl"}]
+    (tmp_path / "v1").mkdir()
+    (tmp_path / "v1/index.json").write_text(json.dumps({"api_version": 1, "stores": stores, "files": files}))
+    # The file is not even there, so reading it would fail.
+    found, offers = OffersClient(tmp_path.as_uri()).fetch()
+    assert [store["id"] for store in found] == ["butiken"]
+    assert offers == []
